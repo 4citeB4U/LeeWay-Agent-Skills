@@ -238,7 +238,7 @@ Never promote inference, generation, configuration, mounting, availability, or a
 4. `EVIDENCE_INTEGRITY`: source/command/observed effects and contradictory evidence preserved; no invented hashes, model self-proof or undocumented receipts;
 5. `VARIATION`: no repeated stock greeting or placeholder slang, vocabulary suitable to the actual user/topic, no copied lyric or named-artist imitation.
 
-If Gate 0 fails and the draft can be fixed, **repair the failed response before delivery**. If still unrepairable, mark `GATE0_RESPONSE_FAIL`, stop dependent Creator-facing LeeWay task acceptance and report the exact known capability/policy limit without inventing hidden training cause. **Valid technical execution and previous receipt evidence are not retroactively made false by response failure**: preserve them and hold *delivery acceptance* open. No automatic Veritas PASS for a style self-review. Follow the current independently testable owner acceptance and return to the same gate.
+If Gate 0 misses and the draft can be fixed, **repair the response before delivery**. If a delivered response still misses, mark `GATE0_RESPONSE_REPAIR_REQUIRED`, repair the next response, and continue authorized engineering. Response quality does not block discovery, code, tests, deployment work, or evidence capture. **Valid technical execution and previous receipt evidence remain valid within their proven scope**: preserve them while keeping only *response acceptance* open. No automatic Veritas PASS for a style self-review. Follow the current independently testable owner acceptance and return to the same gate.
 
 ## Output behavior
 
