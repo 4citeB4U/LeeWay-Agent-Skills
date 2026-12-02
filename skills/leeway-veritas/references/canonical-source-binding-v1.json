@@ -1,0 +1,29 @@
+{
+  "schema": "leeway.veritas.canonical-source-binding.v1",
+  "region": "LEEWAY.AGENT_SKILLS.VERITAS.CANONICAL_SOURCE",
+  "tag": "LEEWAY.VERITAS.CANONICAL_SOURCE.BINDING.V1",
+  "what": "Bind Veritas source retrieval to its existing canonical GitHub repository.",
+  "why": "Prevent guessed repository names and wrong-name 404 responses from being promoted into source-absence or global execution blocks.",
+  "who": "Creator/Human Authority and LeeWay Veritas source consumers.",
+  "where": "The leeway-veritas skill and authorized GitHub source adapters.",
+  "when": "2026-12-02 America/Chicago",
+  "how": "Use an authenticated exact owner/name lookup, then read back the current default-branch commit and requested blob.",
+  "repository": {
+    "owner": "4citeB4U",
+    "name": "LEEWAY-VERITAS",
+    "fullName": "4citeB4U/LEEWAY-VERITAS",
+    "url": "https://github.com/4citeB4U/LEEWAY-VERITAS",
+    "defaultBranch": "main",
+    "visibility": "private"
+  },
+  "invalidAliases": [
+    "LeeWay-Independent-Veritas"
+  ],
+  "retrieval": {
+    "requireAuthenticatedExactLookup": true,
+    "requireDefaultBranchCommitReadback": true,
+    "requireRequestedBlobReadback": true,
+    "wrongAlias404MeansSourceAbsent": false
+  },
+  "claimBoundary": "Canonical repository retrieval proves source access only; it does not prove deployed, reachable, executed, root-enrolled, PRE/POST-verified, or production-qualified Veritas."
+}
