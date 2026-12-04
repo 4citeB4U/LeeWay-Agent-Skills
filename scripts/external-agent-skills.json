@@ -3,10 +3,17 @@
   "updated": "2026-09-05",
   "syncRequest": 1,
   "policy": "Canonical upstream Agent Skills may be synchronized into skills/external/<id>/upstream. LeeWay governance, Creator authority, runtime permissions, and Veritas remain higher authority than imported instructions.",
+  "collectiveIntelligenceAdmission": {
+    "candidateClass": "PUBLIC_COMMUNITY_SKILL_SOURCE_ONLY",
+    "customerPrivateKnowledgeAllowed": false,
+    "creatorApprovalRequired": true,
+    "runtimeActivationAllowed": false,
+    "learningLedgerAdmissionAllowed": false
+  },
   "sources": [
-    {"id":"stop-slop","name":"Stop Slop","repo":"hardikpandya/stop-slop","ref":"8da1f030185bdfe8471220585162991eaeb970e9","sourcePath":".","destination":"skills/external/stop-slop"},
-    {"id":"understand-anything","name":"Understand Anything","repo":"Egonex-AI/Understand-Anything","ref":"b232f356446295e4eaa05b9b285e08ce5cd5e8a0","sourcePath":"understand-anything-plugin","destination":"skills/external/understand-anything"},
-    {"id":"last30days","name":"Last 30 Days","repo":"mvanhorn/last30days-skill","ref":"f9dadcaf1797cf5ed38f2c1eb50841f37c2d46c7","sourcePath":"skills/last30days","destination":"skills/external/last30days"},
-    {"id":"hyperframes","name":"HyperFrames","repo":"heygen-com/hyperframes","ref":"3ff21ebacb873d7983627f8e9da430b669cf650c","sourcePath":"skills","destination":"skills/external/hyperframes"}
+    {"id":"stop-slop","name":"Stop Slop","repo":"hardikpandya/stop-slop","ref":"8da1f030185bdfe8471220585162991eaeb970e9","sourcePath":".","destination":"skills/external/stop-slop","dataClassification":"PUBLIC_SOURCE_ONLY"},
+    {"id":"understand-anything","name":"Understand Anything","repo":"Egonex-AI/Understand-Anything","ref":"b232f356446295e4eaa05b9b285e08ce5cd5e8a0","sourcePath":"understand-anything-plugin","destination":"skills/external/understand-anything","dataClassification":"PUBLIC_SOURCE_ONLY"},
+    {"id":"last30days","name":"Last 30 Days","repo":"mvanhorn/last30days-skill","ref":"f9dadcaf1797cf5ed38f2c1eb50841f37c2d46c7","sourcePath":"skills/last30days","destination":"skills/external/last30days","dataClassification":"PUBLIC_SOURCE_ONLY"},
+    {"id":"hyperframes","name":"HyperFrames","repo":"heygen-com/hyperframes","ref":"3ff21ebacb873d7983627f8e9da430b669cf650c","sourcePath":"skills","destination":"skills/external/hyperframes","dataClassification":"PUBLIC_SOURCE_ONLY"}
   ]
 }

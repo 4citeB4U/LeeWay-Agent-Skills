@@ -36,6 +36,15 @@ $manifest = Get-Content -LiteralPath $ManifestPath -Raw | ConvertFrom-Json
 if (-not $manifest.sources -or $manifest.sources.Count -eq 0) {
     throw 'BLOCKED: manifest contains no sources.'
 }
+$admission = $manifest.collectiveIntelligenceAdmission
+if (-not $admission -or
+    [string]$admission.candidateClass -ne 'PUBLIC_COMMUNITY_SKILL_SOURCE_ONLY' -or
+    [bool]$admission.customerPrivateKnowledgeAllowed -ne $false -or
+    [bool]$admission.creatorApprovalRequired -ne $true -or
+    [bool]$admission.runtimeActivationAllowed -ne $false -or
+    [bool]$admission.learningLedgerAdmissionAllowed -ne $false) {
+    throw 'BLOCKED: collective intelligence admission must remain public-source-only, Creator-reviewed and inactive.'
+}
 
 $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("leeway-agent-skill-sync-" + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
@@ -48,12 +57,22 @@ try {
         $ref = [string]$source.ref
         $sourcePath = [string]$source.sourcePath
         $destinationRelative = [string]$source.destination
+        $dataClassification = [string]$source.dataClassification
 
         if ([string]::IsNullOrWhiteSpace($id) -or [string]::IsNullOrWhiteSpace($repo) -or [string]::IsNullOrWhiteSpace($destinationRelative)) {
             throw 'BLOCKED: manifest source is missing id, repo, or destination.'
         }
         if ($ref -notmatch '^[a-f0-9]{40}$') {
             throw "BLOCKED: manifest source ref must be an immutable 40-character commit SHA: $id"
+        }
+        if ($dataClassification -ne 'PUBLIC_SOURCE_ONLY') {
+            throw "BLOCKED: community source is not classified PUBLIC_SOURCE_ONLY: $id"
+        }
+        if ($destinationRelative -ne "skills/external/$id" -or $destinationRelative.Contains('..') -or [System.IO.Path]::IsPathRooted($destinationRelative)) {
+            throw "BLOCKED: community source destination escaped its isolated external skill namespace: $id"
+        }
+        if ($sourcePath -ne '.' -and ($sourcePath.Contains('..') -or [System.IO.Path]::IsPathRooted($sourcePath))) {
+            throw "BLOCKED: community source path must remain repository-relative: $id"
         }
 
         Write-Step "Syncing $id from $repo@$ref"
@@ -126,6 +145,7 @@ try {
             commit = $commit
             source_path = $sourcePath
             destination = $destinationRelative
+            data_classification = $dataClassification
             synchronized_utc = [DateTime]::UtcNow.ToString('o')
             skill_files = $skillFiles.Count
         }
