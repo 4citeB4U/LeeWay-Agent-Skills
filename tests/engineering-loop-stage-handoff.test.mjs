@@ -152,3 +152,62 @@ test('missing mission identity and missing source-stage reports are blocked',()=
   assert.equal(inspectEngineeringLoopStageHandoff({...input(),stageRecords:null}).reason,
     'EXACT_12_STAGE_ORDER_AND_EVIDENCE_RECORDS_REQUIRED');
 });
+
+function scopedBlockedHandoff(blockedStage='VERIFY'){
+ const position=ENGINEERING_STAGES.indexOf(blockedStage);
+ const steps=ENGINEERING_STAGES.map((stage,i)=>({
+  stage,status:i<position||i>=9?'DONE':i===position?'BLOCKED':'NOT_STARTED',
+  evidenceRefs:i<position||i>=9||i===position?['observed-scoped-evidence-001']:[],
+  ...(i===position?{reason:'Original dependent action lacks required authority'}:{})
+ }));
+ const recoveryHandoff={blockedStage,blockedActionRef:'original-dependent-operation-001',recoveryActionRef:'authorized-recovery-work-001'};
+ return input({stageRecords:steps,recoveryHandoff,checkpointReadbackReference:'checkpoint-observed-001'});
+}
+test('blocked VERIFY retains its gate while evidence checkpoint and recovery continue',()=>{
+ const result=inspectEngineeringLoopStageHandoff(scopedBlockedHandoff());
+ assert.equal(result.status,'SOURCE_HANDOFF_SHAPE_ACCEPTED_NOT_PRODUCTION_PROOF');
+ assert.equal(result.nextUnfinishedGate,'VERIFY');
+ assert.equal(result.recoveryHandoff.state,'SCOPED_RECOVERY_NOT_RELEASE');
+ assert.equal(result.sourceReviewCanAuthorizeAction,false);
+ assert.equal(result.independentVeritasAccepted,false);
+ assert.equal(result.canonicalReceiptCreated,false);
+});
+test('missing implementation grant does not prevent recording and handing off recovery',()=>{
+ const result=inspectEngineeringLoopStageHandoff(scopedBlockedHandoff('IMPLEMENT'));
+ assert.equal(result.status,'SOURCE_HANDOFF_SHAPE_ACCEPTED_NOT_PRODUCTION_PROOF');
+ assert.equal(result.nextUnfinishedGate,'IMPLEMENT');
+ assert.equal(result.actualRuntimeExecution,'NOT_EVALUATED');
+ assert.equal(result.sourceReviewCanAuthorizeAction,false);
+});
+test('preservation after blocked stage requires an explicit matching scoped handoff',()=>{
+ const x=scopedBlockedHandoff();
+ for(const recoveryHandoff of [undefined,{...x.recoveryHandoff,blockedStage:'IMPLEMENT'},{...x.recoveryHandoff,recoveryActionRef:''}]){
+  assert.equal(inspectEngineeringLoopStageHandoff({...x,recoveryHandoff}).status,'BLOCKED_SOURCE_STAGE_HANDOFF');
+ }
+ const y=scopedBlockedHandoff();
+ y.stageRecords[8].evidenceRefs=[];
+ assert.equal(inspectEngineeringLoopStageHandoff(y).status,'BLOCKED_SOURCE_STAGE_HANDOFF');
+});
+test('recovery cannot jump over protected execution or self-certify VERIFY',()=>{
+ const x=scopedBlockedHandoff('IMPLEMENT');
+ x.stageRecords[4]={stage:'TEST',status:'DONE',evidenceRefs:['unqualified-test-001']};
+ assert.equal(inspectEngineeringLoopStageHandoff(x).reason,'SKIPPED_OPEN_STAGE_BEFORE_DONE:TEST');
+ const y=scopedBlockedHandoff();
+ y.stageRecords[8].status='DONE';
+ assert.equal(inspectEngineeringLoopStageHandoff(y).reason,'VERIFY_STAGE_REQUIRES_EXTERNAL_INDEPENDENT_VERIFIER_REF');
+});
+test('scoped recovery still requires actual checkpoint readback and preservation ordering',()=>{
+ const x=scopedBlockedHandoff();
+ assert.equal(inspectEngineeringLoopStageHandoff({...x,checkpointReadbackReference:null}).reason,'CHECKPOINT_REQUIRES_ACTUAL_READBACK_REF');
+ const y=scopedBlockedHandoff();
+ y.stageRecords[9]={stage:'EVIDENCE',status:'NOT_STARTED',evidenceRefs:[]};
+ assert.equal(inspectEngineeringLoopStageHandoff(y).status,'BLOCKED_SOURCE_STAGE_HANDOFF');
+});
+test('blocked checkpoint with observed failure does not prevent recording continuation',()=>{
+ const x=scopedBlockedHandoff();
+ x.stageRecords[10]={stage:'CHECKPOINT',status:'BLOCKED',evidenceRefs:['checkpoint-denial-001'],reason:'Authorized checkpoint persistence is unavailable'};
+ const result=inspectEngineeringLoopStageHandoff({...x,checkpointReadbackReference:null});
+ assert.equal(result.status,'SOURCE_HANDOFF_SHAPE_ACCEPTED_NOT_PRODUCTION_PROOF');
+ assert.equal(result.nextUnfinishedGate,'VERIFY');
+ assert.equal(result.canonicalReceiptCreated,false);
+});
