@@ -1,0 +1,38 @@
+# LEEWAY HEADER — DO NOT REMOVE
+# REGION: LEEWAY.AGENT_SKILLS.ENGINEERING_LOOP.CI
+# TAG: LEEWAY.AGENT_SKILLS.ENGINEERING_LOOP.SCOPED_RECOVERY_PROOF
+# DISCOVERY_PIPELINE: Voice -> Intent -> Location -> Vertical -> Ranking -> Render
+# 5WH:
+# WHAT = Qualify the original engineering loop stage checker separately from conflicting expert routing changes.
+# WHY = Recovery and evidence must continue while protected operations remain held.
+# WHO = Agent Skills maintainers under LeeWay Standards; outside source support.
+# WHERE = .github/workflows/engineering-loop-scoped-recovery.yml
+# WHEN = 2026-12-14.
+# HOW = Read-only Node 22 runner and original checker regression tests.
+# LICENSE: Existing repository terms unchanged.
+name: Engineering loop scoped recovery
+on:
+  pull_request:
+    paths:
+      - sdk/engineering-loop-stage-check.js
+      - tests/engineering-loop-stage-handoff.test.mjs
+      - .github/workflows/engineering-loop-scoped-recovery.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scoped-recovery:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/engineering-loop-stage-handoff.test.mjs
