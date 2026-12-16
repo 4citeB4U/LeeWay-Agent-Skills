@@ -94,6 +94,26 @@ if (binding.controlPlane?.authentication?.failClosedWhenUnconfigured !== true) {
   throw new Error("Persistent workplane control must fail closed when unconfigured");
 }
 
+const qualification = binding.controlPlane?.qualification;
+if (qualification?.state !== "PARTIAL_SOURCE_ONLY" ||
+    qualification?.managementReadRoutes !== "SOURCE_PRESENT_CONTROL_TOKEN_GATED" ||
+    qualification?.enqueueAndControl !== "NOT_FOUND_IN_INSPECTED_MANAGEMENT_ENTRYPOINT" ||
+    qualification?.managedMcpIngress !== "NOT_ESTABLISHED" ||
+    qualification?.productionExecution !== "NOT_ESTABLISHED") {
+  throw new Error("Persistent workplane source qualification drift");
+}
+if (qualification.observedRuntimeCommit !== "6c4d253fd5ac1ef52242ea1700570e385144e95f") {
+  throw new Error("Inspected Runtime source revision drift");
+}
+const authorization = binding.adapterBindings?.authorizationSelection;
+if (authorization?.owner !== "RUNTIME_HOST" ||
+    authorization?.agentTokenEnvironment !== "LEEWAY_AGENT_RUNTIME_AUTHORIZATION_TOKEN" ||
+    authorization?.bridgeTokenEnvironment !== "LEEWAY_BRIDGE_RUNTIME_AUTHORIZATION_TOKEN" ||
+    !authorization?.forbiddenTaskFields?.includes("task.execution.authorizationEnv") ||
+    Object.hasOwn(binding.adapterBindings, "executionAuthorizationReference")) {
+  throw new Error("Persistent workplane credential ownership drift");
+}
+
 const serialized = JSON.stringify(binding);
 for (const forbidden of ["controlTokenValue", "bearerTokenValue", "password", "apiKeyValue"]) {
   if (serialized.includes(forbidden)) throw new Error("Binding must not embed credential value field: " + forbidden);
