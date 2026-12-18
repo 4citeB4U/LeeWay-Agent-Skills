@@ -1,3 +1,13 @@
+# LEEWAY HEADER — DO NOT REMOVE
+# REGION: LEEWAY.AGENT_SKILLS.CORE_GOVERNANCE
+# TAG: CONFIG.CORE_GOVERNANCE.MANDATORY_SKILL_BOOTSTRAP.V1
+# 5WH:
+# WHAT = Define the mandatory inherited LeeWay skill core and always-on governance order.
+# WHY = Prevent task-specific skills from bypassing the Standards and communication requirements.
+# WHO = Creator/Human Authority; LeeWay Agent Skills maintainers.
+# WHERE = config/leeway-core-governance.yaml
+# WHEN = 2026-12-18
+# HOW = Ordered YAML governance configuration with fail-closed bootstrap semantics.
 version: "1.4.0"
 name: "LeeWay Core Governance"
 canonical_repository: "4citeB4U/LeeWay-Agent-Skills"
