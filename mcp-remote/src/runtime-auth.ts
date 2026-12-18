@@ -20,6 +20,7 @@ export interface VerifiedRuntimePrincipal {
   clientId: string;
   scopes: string[];
   expiresAt?: number;
+  revocationStatus: "NOT_CHECKED";
 }
 
 export interface RuntimePrincipalOptions {
@@ -30,7 +31,7 @@ export interface RuntimePrincipalOptions {
 }
 
 function configuredIntrospectionUrl(env: NodeJS.ProcessEnv): string | null {
-  const raw = String(env.LEEWAY_RUNTIME_AUTH_INTROSPECTION_URL || "").trim();
+  const raw = String(env.LEEWAY_RUNTIME_PRINCIPAL_VERIFICATION_URL || "").trim();
   if (!raw) return null;
   try {
     const url = new URL(raw);
@@ -39,7 +40,7 @@ function configuredIntrospectionUrl(env: NodeJS.ProcessEnv): string | null {
     const secureTransport = url.protocol === "https:" ||
       (url.protocol === "http:" && loopbackTest);
     if (!secureTransport || !url.hostname || url.username || url.password ||
-        url.search || url.hash || url.pathname !== "/oauth/token-introspection") return null;
+        url.search || url.hash || url.pathname !== "/oauth/principal-verification") return null;
     return url.toString();
   } catch {
     return null;
@@ -49,7 +50,9 @@ function configuredIntrospectionUrl(env: NodeJS.ProcessEnv): string | null {
 function validPrincipal(value: unknown, nowSeconds: number): VerifiedRuntimePrincipal | null {
   if (!value || typeof value !== "object") return null;
   const candidate = value as Record<string, unknown>;
-  if (candidate.active !== true ||
+  if (candidate.verified !== true ||
+      candidate.verification !== "CANONICAL_RUNTIME_JWT_VERIFIER" ||
+      candidate.revocationStatus !== "NOT_CHECKED" ||
       typeof candidate.issuer !== "string" ||
       typeof candidate.subject !== "string" ||
       !/^[A-Za-z0-9_-][A-Za-z0-9_.:-]{7,127}$/.test(candidate.subject) ||
@@ -76,7 +79,8 @@ function validPrincipal(value: unknown, nowSeconds: number): VerifiedRuntimePrin
     subject: candidate.subject,
     clientId: candidate.clientId,
     scopes: [AGENT_SKILLS_READ_SCOPE],
-    ...(typeof candidate.expiresAt === "number" ? { expiresAt: candidate.expiresAt } : {})
+    ...(typeof candidate.expiresAt === "number" ? { expiresAt: candidate.expiresAt } : {}),
+    revocationStatus: "NOT_CHECKED"
   };
 }
 
