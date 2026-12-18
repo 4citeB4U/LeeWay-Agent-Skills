@@ -240,6 +240,7 @@ function buildServer(): McpServer {
           ok: true,
           state: 'BOOTSTRAP_LOADED',
           policyId: bundle.policyId,
+          policySha256: bundle.policySha256,
           loadedSkillIds: bundle.skills.map(skill => skill.skillId),
           rootInstructions: bundle.rootInstructions,
           skills: bundle.skills,
