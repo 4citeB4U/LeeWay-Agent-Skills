@@ -1,3 +1,15 @@
+/*
+LEEWAY HEADER — DO NOT REMOVE
+REGION: LEEWAY.AGENT_SKILLS.MCP.PORTABILITY_TEST
+TAG: TEST.MCP.MANDATORY_BOOTSTRAP_PORTABILITY.V1
+5WH:
+WHAT = Qualify portable MCP skill loading after mandatory bootstrap.
+WHY = Ensure the inherited LeeWay core is delivered before specialist skills on arbitrary working directories.
+WHO = LeeWay Agent Skills maintainers and CI.
+WHERE = mcp-server/scripts/portability-smoke.mjs
+WHEN = 2026-12-18
+HOW = Run the built MCP server from an unrelated temporary working directory and verify bootstrap and specialist skill prompts.
+*/
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { fileURLToPath } from 'node:url';
