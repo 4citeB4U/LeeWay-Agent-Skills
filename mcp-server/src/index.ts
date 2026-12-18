@@ -313,6 +313,7 @@ export class LeewaySkillsMCPServer {
 
   private async loadMandatoryBootstrap(): Promise<string> {
     const requiredSkills = [
+      "moe-skill-master",
       "leeway-engineering-master",
       "leeway-standards-enforcer",
       "leeway-engineering-header",
