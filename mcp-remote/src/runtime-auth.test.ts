@@ -40,8 +40,13 @@ test("introspection endpoint must be exact HTTPS resource path", async () => {
 
 test("valid caller token is forwarded only to Runtime and minimized principal is returned", async () => {
   let observed;
-  const fetchImpl = async (url, options) => {
-    observed = { url, method: options.method, authorization: options.headers.authorization, redirect: options.redirect };
+  const fetchImpl: typeof fetch = async (input, init) => {
+    observed = {
+      url: String(input),
+      method: init?.method,
+      authorization: new Headers(init?.headers).get("authorization"),
+      redirect: init?.redirect
+    };
     return new Response(JSON.stringify({ ...principal, internalToken: "must-not-escape", scopes: principal.scopes }), {
       status: 200,
       headers: { "content-type": "application/json" }
