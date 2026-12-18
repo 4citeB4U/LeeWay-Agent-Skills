@@ -1,0 +1,111 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { resolveRuntimePrincipal } from "./runtime-auth.js";
+
+const env = { LEEWAY_RUNTIME_AUTH_INTROSPECTION_URL: "https://runtime.example.test/oauth/token-introspection" };
+const principal = {
+  active: true,
+  issuer: "https://zitadel.example.test",
+  subject: "subject-12345678",
+  clientId: "client-123",
+  scopes: ["agent.skills.read", "read:runtime"],
+  expiresAt: 1890000000
+};
+
+test("missing bearer or missing endpoint fails closed without network access", async () => {
+  let calls = 0;
+  const fetchImpl = async () => { calls += 1; return new Response(JSON.stringify(principal)); };
+  assert.equal(await resolveRuntimePrincipal({ authorization: undefined, env, fetchImpl }), null);
+  assert.equal(await resolveRuntimePrincipal({ authorization: "Bearer token", env: {}, fetchImpl }), null);
+  assert.equal(calls, 0);
+});
+
+test("introspection endpoint must be exact HTTPS resource path", async () => {
+  let calls = 0;
+  const fetchImpl = async () => { calls += 1; return new Response(JSON.stringify(principal)); };
+  for (const value of [
+    "http://runtime.example.test/oauth/token-introspection",
+    "https://runtime.example.test/other",
+    "https://user:pass@runtime.example.test/oauth/token-introspection",
+    "https://runtime.example.test/oauth/token-introspection?redirect=https://evil.test"
+  ]) {
+    assert.equal(await resolveRuntimePrincipal({
+      authorization: "Bearer token",
+      env: { LEEWAY_RUNTIME_AUTH_INTROSPECTION_URL: value },
+      fetchImpl
+    }), null);
+  }
+  assert.equal(calls, 0);
+});
+
+test("valid caller token is forwarded only to Runtime and minimized principal is returned", async () => {
+  let observed;
+  const fetchImpl = async (url, options) => {
+    observed = { url, method: options.method, authorization: options.headers.authorization, redirect: options.redirect };
+    return new Response(JSON.stringify({ ...principal, internalToken: "must-not-escape", scopes: principal.scopes }), {
+      status: 200,
+      headers: { "content-type": "application/json" }
+    });
+  };
+  const result = await resolveRuntimePrincipal({
+    authorization: "Bearer caller-token",
+    env,
+    fetchImpl,
+    now: () => 1800000000000
+  });
+  assert.deepEqual(observed, {
+    url: env.LEEWAY_RUNTIME_AUTH_INTROSPECTION_URL,
+    method: "POST",
+    authorization: "Bearer caller-token",
+    redirect: "error"
+  });
+  assert.deepEqual(result, {
+    issuer: "https://zitadel.example.test",
+    subject: "subject-12345678",
+    clientId: "client-123",
+    scopes: ["agent.skills.read"],
+    expiresAt: 1890000000
+  });
+  assert.equal(JSON.stringify(result).includes("caller-token"), false);
+});
+
+test("inactive, missing-scope, expired, malformed, and oversized assertions fail closed", async () => {
+  const cases = [
+    { ...principal, active: false },
+    { ...principal, scopes: ["read:runtime"] },
+    { ...principal, expiresAt: 1700000000 },
+    { ...principal, issuer: "http://zitadel.example.test" },
+    { ...principal, subject: "x" }
+  ];
+  for (const candidate of cases) {
+    const result = await resolveRuntimePrincipal({
+      authorization: "Bearer token",
+      env,
+      fetchImpl: async () => new Response(JSON.stringify(candidate), {
+        status: 200, headers: { "content-type": "application/json" }
+      }),
+      now: () => 1800000000000
+    });
+    assert.equal(result, null);
+  }
+  const oversized = await resolveRuntimePrincipal({
+    authorization: "Bearer token",
+    env,
+    fetchImpl: async () => new Response("x".repeat(17000), {
+      status: 200, headers: { "content-type": "application/json" }
+    }),
+    now: () => 1800000000000
+  });
+  assert.equal(oversized, null);
+});
+
+test("HTTP failures and invalid content types fail closed", async () => {
+  for (const response of [
+    new Response("{}", { status: 401, headers: { "content-type": "application/json" } }),
+    new Response("{}", { status: 200, headers: { "content-type": "text/plain" } })
+  ]) {
+    assert.equal(await resolveRuntimePrincipal({
+      authorization: "Bearer token", env, fetchImpl: async () => response
+    }), null);
+  }
+});
