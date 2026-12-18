@@ -37,6 +37,8 @@ try {
     'leeway-veritas',
     'leeway-learning-ledger',
     'leeway_compose_skills',
+    'leeway-vision',
+    'leeway-voice-fabric',
     'game_run_build'
   ]) assert.ok(names.includes(name), 'MCP discovery missing '+name);
 
@@ -79,6 +81,8 @@ try {
     state: 'SOURCE_PROTOCOL_VERIFIED',
     transport: 'LOCAL_STDIO_REAL_MCP',
     discoveredToolCount: names.length,
+    visionSkillDiscovered: names.includes('leeway-vision'),
+    voiceFabricSkillDiscovered: names.includes('leeway-voice-fabric'),
     coreSkillRead: 'REFERENCE_ONLY',
     unsupportedTool: 'BLOCKED',
     unconfiguredNativeAction: 'BLOCKED_ADAPTER_UNCONFIGURED',
