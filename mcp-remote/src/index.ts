@@ -1,9 +1,25 @@
 #!/usr/bin/env node
 
+/*
+LEEWAY HEADER — DO NOT REMOVE
+REGION: LEEWAY.AGENT_SKILLS.MCP.REMOTE
+TAG: SERVER.AGENT_SKILLS.REMOTE.MANDATORY_BOOTSTRAP.V1
+5WH:
+WHAT = Provide authenticated remote HTTP access to LeeWay Agent Skills with mandatory inherited skill bootstrap.
+WHY = Ensure remote clients receive the same non-removable Standards, engineering, header and dialect core as stdio MCP clients.
+WHO = Creator/Human Authority; LeeWay Agent Skills maintainers.
+WHERE = mcp-remote/src/index.ts
+WHEN = 2026-12-18
+HOW = Session-bound HTTP bootstrap, hash-identified skill sources, and fail-closed tool handlers.
+AUTHORITY: LeeWay Standards; bootstrap does not grant execution authority.
+LICENSE: MIT
+*/
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import * as z from 'zod/v4';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +28,88 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '../..');
 const skillsRoot = path.join(repoRoot, 'skills');
+const mandatorySkillIds = [
+  'moe-skill-master',
+  'leeway-engineering-master',
+  'leeway-standards-enforcer',
+  'leeway-engineering-header',
+  'leeway-dialect-and-executive-presence',
+  'leeway-agent-operating-loop',
+  'leeway-human-conversation',
+  'leeway-og-expressive-identity',
+  'leeway-skill-orchestrator',
+];
+const bootstrapContext = new AsyncLocalStorage<{ key: string }>();
+const bootstrapSessions = new Map<string, { complete: boolean; expiresAt: number }>();
+const bootstrapTtlMs = 4 * 60 * 60 * 1000;
+function currentBootstrapState() {
+  const key = bootstrapContext.getStore()?.key;
+  if (!key) return null;
+  const now = Date.now();
+  let state = bootstrapSessions.get(key);
+  if (!state || state.expiresAt <= now) state = { complete: false, expiresAt: now + bootstrapTtlMs };
+  state.expiresAt = now + bootstrapTtlMs;
+  bootstrapSessions.delete(key);
+  bootstrapSessions.set(key, state);
+  while (bootstrapSessions.size > 4096) {
+    const oldest = bootstrapSessions.keys().next().value;
+    if (oldest) bootstrapSessions.delete(oldest);
+  }
+  return state;
+}
+async function loadMandatorySkillBundle() {
+  const policyText = await fs.readFile(path.join(repoRoot, 'config/mandatory-skill-bootstrap.v1.json'), 'utf8');
+  const policy = JSON.parse(policyText) as { policy_id?: string; mandatory_skill_ids?: unknown };
+  if (policy.policy_id !== 'LEEWAY.MANDATORY.SKILL.BOOTSTRAP.V1' ||
+      !Array.isArray(policy.mandatory_skill_ids) ||
+      JSON.stringify(policy.mandatory_skill_ids) !== JSON.stringify(mandatorySkillIds)) {
+    throw new Error('MANDATORY_SKILL_POLICY_MISMATCH');
+  }
+  const policySha256 = createHash('sha256').update(policyText, 'utf8').digest('hex');
+  const rootInstructions = [];
+  for (const file of ['AGENTS.md', 'MEMORY.md']) {
+    const content = await fs.readFile(path.join(repoRoot, file), 'utf8');
+    rootInstructions.push({
+      path: file,
+      sha256: createHash('sha256').update(content, 'utf8').digest('hex'),
+      content,
+    });
+  }
+  const skills = [];
+  for (const skillId of mandatorySkillIds) {
+    const skill = await findSkill(skillId);
+    if (!skill) throw new Error('MANDATORY_SKILL_MISSING');
+    skills.push({
+      skillId,
+      sha256: createHash('sha256').update(skill.content, 'utf8').digest('hex'),
+      content: skill.content,
+    });
+  }
+  return {
+    policyId: 'LEEWAY.MANDATORY.SKILL.BOOTSTRAP.V1',
+    policySha256,
+    rootInstructions,
+    skills,
+    requiredStandardsRead: [
+      'https://github.com/4citeB4U/LeeWay-Standards/blob/main/Docs/governance/LEEWAY-CANONICAL-ENGINEERING-LAWS.md',
+      'https://github.com/4citeB4U/LeeWay-Standards/blob/main/standards/PERMANENT-ENGINEERING-RULES.md',
+      'https://github.com/4citeB4U/LeeWay-Engineering/blob/main/contracts/EDUCATIONAL-ADOPTION-CONTRACT.md',
+      'https://github.com/4citeB4U/Receipt-Authority/blob/main/README.md',
+    ],
+    canonicalStandardsReadByThisTool: false,
+    execution: 'NOT_RUN',
+    workflowExecuted: false,
+  };
+}
+function bootstrapRequiredResult() {
+  return textResult(JSON.stringify({
+    ok: false,
+    error: 'LEEWAY_SKILL_BOOTSTRAP_REQUIRED',
+    requiredFirstTool: 'leeway_skill_bootstrap',
+    requiredSkillIds: mandatorySkillIds,
+    operationMayHaveExecuted: false,
+  }));
+}
 
 const port = Number(process.env.PORT || process.env.LEEWAY_MCP_PORT || '8788');
 const host = process.env.LEEWAY_MCP_HOST || '0.0.0.0';
@@ -120,10 +218,49 @@ async function findSkill(name: string): Promise<SkillEntry | undefined> {
 }
 
 function buildServer(): McpServer {
+  const getBootstrapState = () => currentBootstrapState();
   const server = new McpServer({
     name: 'leeway-agent-skills-remote',
     version: '1.0.0',
   });
+
+  server.registerTool(
+    'leeway_skill_bootstrap',
+    {
+      description: 'MANDATORY FIRST MCP TOOL CALL for every LeeWay remote skills session. Returns the complete non-removable Standards, engineering, 5WH header, dialect, operating-loop, conversation, identity and orchestration skill bundle. All other tools remain blocked until this succeeds.',
+      inputSchema: z.object({}),
+    },
+    async () => {
+      const bootstrapState = getBootstrapState();
+      if (!bootstrapState) return textResult(JSON.stringify({ ok: false, error: 'LEEWAY_SKILL_SESSION_ID_REQUIRED' }));
+      try {
+        const bundle = await loadMandatorySkillBundle();
+        bootstrapState.complete = true;
+        return textResult(JSON.stringify({
+          ok: true,
+          state: 'BOOTSTRAP_LOADED',
+          policyId: bundle.policyId,
+          policySha256: bundle.policySha256,
+          loadedSkillIds: bundle.skills.map(skill => skill.skillId),
+          rootInstructions: bundle.rootInstructions,
+          skills: bundle.skills,
+          requiredStandardsRead: bundle.requiredStandardsRead,
+          canonicalStandardsReadByThisTool: bundle.canonicalStandardsReadByThisTool,
+          execution: bundle.execution,
+          workflowExecuted: bundle.workflowExecuted,
+          bootstrapDoesNotGrantExecutionAuthority: true,
+        }, null, 2));
+      } catch (error) {
+        bootstrapState.complete = false;
+        return textResult(JSON.stringify({
+          ok: false,
+          state: 'LEEWAY_SKILL_AUTHORITY_BLOCKED',
+          error: error instanceof Error ? error.message : 'MANDATORY_SKILL_BOOTSTRAP_FAILED',
+          operationMayHaveExecuted: false,
+        }));
+      }
+    },
+  );
 
   server.registerTool(
     'list_leeway_skills',
@@ -135,6 +272,8 @@ function buildServer(): McpServer {
       }),
     },
     async ({ query, limit }) => {
+      if (!getBootstrapState()?.complete) return bootstrapRequiredResult();
+      if (!getBootstrapState()?.complete) return bootstrapRequiredResult();
       const skills = await loadSkills();
       const q = (query || '').trim().toLowerCase();
       const filtered = q
@@ -156,6 +295,7 @@ function buildServer(): McpServer {
       inputSchema: z.object({ name: z.string().min(1) }),
     },
     async ({ name }) => {
+      if (!getBootstrapState()?.complete) return bootstrapRequiredResult();
       const skill = await findSkill(name);
       if (!skill) return textResult(`SKILL_NOT_FOUND: ${name}`);
       const portability = await fs.readFile(path.join(repoRoot, 'config/portability-contract.md'), 'utf8');
@@ -190,6 +330,7 @@ function buildServer(): McpServer {
       inputSchema: z.object({}),
     },
     async () => {
+      if (!getBootstrapState()?.complete) return bootstrapRequiredResult();
       const content = await fs.readFile(path.join(repoRoot, 'AGENTS.md'), 'utf8');
       return textResult(content);
     },
@@ -217,6 +358,7 @@ function buildServer(): McpServer {
       }),
     },
     async (args) => {
+      if (!getBootstrapState()?.complete) return bootstrapRequiredResult();
       const envelope = {
         protocol_version: 'LEEWAY-INTERMODEL-v1',
         task_id: args.task_id,
@@ -293,7 +435,15 @@ const httpServer = createServer((req: IncomingMessage, res: ServerResponse) => {
     return;
   }
 
-  void nodeHandler(req, res);
+  const sessionId = req.headers['x-leeway-skill-session-id'];
+  if (typeof sessionId !== 'string' || !/^[A-Za-z0-9._:-]{16,128}$/.test(sessionId)) {
+    res.writeHead(400, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ error: 'LEEWAY_SKILL_SESSION_ID_REQUIRED' }));
+    return;
+  }
+  const authBinding = publicReadonly ? 'PUBLIC_READONLY' : (req.headers.authorization || '');
+  const key = createHash('sha256').update(`${authBinding}|${sessionId}`).digest('hex');
+  void bootstrapContext.run({ key }, () => nodeHandler(req, res));
 });
 
 httpServer.listen(port, host, () => {

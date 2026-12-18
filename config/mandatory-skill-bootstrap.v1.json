@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "LEEWAY.MANDATORY.SKILL.BOOTSTRAP.V1",
+  "authority": "Creator/Human Authority > LeeWay Standards",
+  "scope": [
+    "all LeeWay Agent Skills MCP clients",
+    "all LeeWay Device Bridge-connected clients performing LeeWay work",
+    "all Agent Lee and Machine Consciousness sessions",
+    "all external LLMs and human contributors performing LeeWay work"
+  ],
+  "activation": "BEFORE_ANY_OTHER_SKILL_OR_LEEWAY_TOOL",
+  "inheritance": "NON_REMOVABLE_SESSION_CORE",
+  "mandatory_skill_ids": [
+    "moe-skill-master",
+    "leeway-engineering-master",
+    "leeway-standards-enforcer",
+    "leeway-engineering-header",
+    "leeway-dialect-and-executive-presence",
+    "leeway-agent-operating-loop",
+    "leeway-human-conversation",
+    "leeway-og-expressive-identity",
+    "leeway-skill-orchestrator"
+  ],
+  "required_first_read": [
+    "https://github.com/4citeB4U/LeeWay-Standards/blob/main/Docs/governance/LEEWAY-CANONICAL-ENGINEERING-LAWS.md",
+    "https://github.com/4citeB4U/LeeWay-Standards/blob/main/standards/PERMANENT-ENGINEERING-RULES.md",
+    "https://github.com/4citeB4U/LeeWay-Engineering/blob/main/contracts/EDUCATIONAL-ADOPTION-CONTRACT.md",
+    "https://github.com/4citeB4U/Receipt-Authority/blob/main/README.md"
+  ],
+  "required_session_evidence": [
+    "session_id",
+    "bootstrap_policy_id",
+    "bootstrap_policy_version",
+    "source_revision",
+    "loaded_skill_ids",
+    "source_read_state",
+    "loaded_at"
+  ],
+  "failure_policy": {
+    "missing_required_skill": "LEEWAY_SKILL_AUTHORITY_BLOCKED",
+    "unreadable_standards": "LEEWAY_STANDARDS_READ_BLOCKED",
+    "device_or_mutation_tools_before_bootstrap": "DENY_WITH_BOOTSTRAP_REQUIRED",
+    "connection_without_permission": "DENY",
+    "bootstrap_does_not_grant_authority": true
+  },
+  "device_bridge_requirement": "Bridge integrations must enforce the companion DEVICE-BRIDGE-SKILL-BOOTSTRAP-CONTRACT before device actions.",
+  "mcp_requirement": "Agent Skills MCP must return the complete mandatory skill bundle before exposing consequential skill/device operations to a session.",
+  "notes": [
+    "Skill loading is not proof of behavioral compliance.",
+    "Client-reported loaded_skill_ids are evidence of a bootstrap response only unless independently attested.",
+    "This policy does not replace canonical Standards, authentication, authorization, Veritas, or Receipt Authority."
+  ],
+  "_leeway_header": {
+    "region": "LEEWAY.AGENT_SKILLS.MANDATORY_BOOTSTRAP",
+    "tag": "CONFIG.MANDATORY_SKILL_BOOTSTRAP.V1",
+    "five_wh": {
+      "what": "Define the non-removable LeeWay session skill core and its activation order.",
+      "why": "Ensure every connected contributor inherits Standards, engineering, header and dialect skills before specialist tools.",
+      "who": "Creator/Human Authority; LeeWay Agent Skills maintainers.",
+      "where": "config/mandatory-skill-bootstrap.v1.json",
+      "when": "2026-12-18"
+    },
+    "authority": "Creator/Human Authority > LeeWay Standards"
+  },
+  "http_session_binding": {
+    "header": "X-Leeway-Skill-Session-Id",
+    "required_for": "stateless HTTP MCP tools/call requests",
+    "format": "16-128 characters from A-Z, a-z, 0-9, dot, underscore, colon, hyphen",
+    "state_binding": "authenticated principal or bearer token plus session ID",
+    "inactivity_ttl_seconds": 14400,
+    "reset_on_process_restart": true,
+    "missing_header": "DENY"
+  }
+}

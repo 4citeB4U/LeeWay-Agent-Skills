@@ -16,12 +16,12 @@ family=lucide
 glyph=server
 
 5WH:
-WHAT = Leeway Skills MCP Server - Exposes all Leeway Skills as callable MCP tools
-WHY = Enables Agent Lee and other LLMs to use skills as first-class tools via MCP protocol
+WHAT = LeeWay Skills MCP Server; delivers the mandatory inherited skill bundle before specialist skill and tool access
+WHY = Enforce non-removable LeeWay Standards, engineering, 5WH header, dialect and specialist skill inheritance
 WHO = Leeway Industries (By Leonard Jerome Lee)
 WHERE = mcp-server/src/index.ts
-WHEN = 2026
-HOW = Node.js MCP server that reads legacy registry entries and discovers portable SKILL.md files recursively
+WHEN = 2026-12-18
+HOW = Node.js MCP server that discovers portable skills, loads the mandatory core, and denies other tool calls until bootstrap succeeds
 
 AGENTS:
 SERVE
@@ -41,6 +41,7 @@ import {
   Tool,
 } from "@modelcontextprotocol/sdk/types.js";
 import fs from "fs/promises";
+import { createHash } from "node:crypto";
 import { composeSkillCandidate } from "../../sdk/skill-composition.js";
 import path from "path";
 import { fileURLToPath, pathToFileURL } from "url";
@@ -199,6 +200,8 @@ export class LeewaySkillsMCPServer {
   private skills: Map<string, SkillsTool> = new Map();
   private registryPath: string;
   private skillsRoot: string;
+  private bootstrapComplete = false;
+  private bootstrapBundle = "";
 
   constructor() {
     this.registryPath = path.resolve(__dirname, "../../scripts/skills-registry.json");
@@ -309,6 +312,47 @@ export class LeewaySkillsMCPServer {
     );
   }
 
+  private async loadMandatoryBootstrap(): Promise<string> {
+    const root = path.resolve(__dirname, "../..");
+    const policyText = await fs.readFile(path.join(root, "config/mandatory-skill-bootstrap.v1.json"), "utf-8");
+    const policy = JSON.parse(policyText) as { policy_id?: string; mandatory_skill_ids?: unknown };
+    if (policy.policy_id !== "LEEWAY.MANDATORY.SKILL.BOOTSTRAP.V1" ||
+        !Array.isArray(policy.mandatory_skill_ids) ||
+        !policy.mandatory_skill_ids.every((id: unknown) => typeof id === "string" && /^[a-z0-9-]+$/.test(id))) {
+      throw new Error("LEEWAY_SKILL_POLICY_MANIFEST_INVALID");
+    }
+    const requiredSkills = policy.mandatory_skill_ids as string[];
+    const policySha256 = createHash("sha256").update(policyText, "utf-8").digest("hex");
+    const sections: string[] = [
+      `## MANDATORY SKILL POLICY MANIFEST SHA-256\n\n${policySha256}`,
+    ];
+    for (const file of ["AGENTS.md", "MEMORY.md"]) {
+      const fullPath = path.join(root, file);
+      sections.push(`## ROOT ${file}\n\n${await fs.readFile(fullPath, "utf-8")}`);
+    }
+    for (const skillId of requiredSkills) {
+      const fullPath = path.join(this.skillsRoot, skillId, "SKILL.md");
+      sections.push(`## MANDATORY SKILL: ${skillId}\n\n${await fs.readFile(fullPath, "utf-8")}`);
+    }
+    sections.push([
+      "## CANONICAL STANDARDS FIRST-READ",
+      "Before substantive LeeWay work, the client must read the current canonical sources:",
+      "https://github.com/4citeB4U/LeeWay-Standards/blob/main/Docs/governance/LEEWAY-CANONICAL-ENGINEERING-LAWS.md",
+      "https://github.com/4citeB4U/LeeWay-Standards/blob/main/standards/PERMANENT-ENGINEERING-RULES.md",
+      "https://github.com/4citeB4U/LeeWay-Engineering/blob/main/contracts/EDUCATIONAL-ADOPTION-CONTRACT.md",
+      "https://github.com/4citeB4U/Receipt-Authority/blob/main/README.md",
+      "A returned link is not proof of source read. The client must report actual source-read state.",
+    ].join("\n"));
+    return [
+      "LEEWAY_SKILL_BOOTSTRAP = DELIVERED",
+      "POLICY = LEEWAY.MANDATORY.SKILL.BOOTSTRAP.V1",
+      "MANDATORY CORE IS NON-REMOVABLE FOR THIS LEEWAY SESSION.",
+      "Specialist skills are additive and may not override this inherited core.",
+      "This bootstrap does not grant tool, device, repository, or production authorization.",
+      ...sections,
+    ].join("\n\n");
+  }
+
   private setupHandlers(): void {
     this.server.setRequestHandler(ListToolsRequestSchema, async () => {
       const tools: Tool[] = [
@@ -317,6 +361,12 @@ export class LeewaySkillsMCPServer {
         ...communicationsToolDefinitions,
         ...deviceCapabilityToolDefinitions,
       ];
+
+      tools.unshift({
+        name: "leeway_skill_bootstrap",
+        description: "MANDATORY FIRST CALL for every LeeWay Agent Skills MCP session. Returns the non-removable LeeWay Standards, engineering, header, dialect, operating-loop, conversation, identity, and orchestration skill bundle. All other MCP tool calls are denied until this bootstrap succeeds.",
+        inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      });
 
       tools.push({name:"leeway_compose_skills",description:"Create a reference-only, SHA-256-bound multi-skill composition plan. Never executes.",inputSchema:{type:"object",properties:{requestId:{type:"string"},skillIds:{type:"array",items:{type:"string"},minItems:2,maxItems:8}},required:["requestId","skillIds"]}});
       for (const [skillId, skill] of this.skills) {
@@ -357,6 +407,36 @@ export class LeewaySkillsMCPServer {
 
     this.server.setRequestHandler(CallToolRequestSchema, async (request) => {
       const toolName = request.params.name;
+      if (toolName === "leeway_skill_bootstrap") {
+        try {
+          this.bootstrapBundle = await this.loadMandatoryBootstrap();
+          this.bootstrapComplete = true;
+          return {
+            content: [{ type: "text" as const, text: this.bootstrapBundle }],
+          };
+        } catch (error) {
+          this.bootstrapComplete = false;
+          this.bootstrapBundle = "";
+          return {
+            content: [{
+              type: "text" as const,
+              text: `LEEWAY_SKILL_AUTHORITY_BLOCKED: mandatory bootstrap could not be loaded: ${error instanceof Error ? error.message : String(error)}`,
+            }],
+            isError: true,
+          };
+        }
+      }
+
+      if (!this.bootstrapComplete) {
+        return {
+          content: [{
+            type: "text" as const,
+            text: "LEEWAY_SKILL_BOOTSTRAP_REQUIRED: call leeway_skill_bootstrap successfully before any other LeeWay Agent Skills MCP tool.",
+          }],
+          isError: true,
+        };
+      }
+
       if (toolName === "leeway_compose_skills") {
         try {
           const args = request.params.arguments;
@@ -522,6 +602,9 @@ export class LeewaySkillsMCPServer {
     }
 
     const executionPrompt = `
+MANDATORY INHERITED LEEWAY SKILL BUNDLE (must be applied before the selected specialist skill):
+${this.bootstrapBundle}
+
 Executing the "${skill.name}" skill from Leeway Skills.
 
 AUTHORITY:

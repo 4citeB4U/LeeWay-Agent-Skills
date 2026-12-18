@@ -1,3 +1,13 @@
+# LEEWAY HEADER — DO NOT REMOVE
+# REGION: LEEWAY.AGENT_SKILLS.RUNTIME_CONFIG
+# TAG: CONFIG.AGENT_RUNTIME.MANDATORY_SKILL_BOOTSTRAP.V1
+# 5WH:
+# WHAT = Configure Agent Lee's mandatory inherited skill core and skill execution flow.
+# WHY = Ensure standards, engineering, header and dialect skills load before specialist capabilities.
+# WHO = Creator/Human Authority; LeeWay Agent Skills maintainers.
+# WHERE = agent-config.yaml
+# WHEN = 2026-12-18
+# HOW = Machine-readable runtime configuration with a non-removable core and ordered skill bootstrap.
 ---
 # LEEWAY AGENT CONFIGURATION
 # Machine-readable runtime contract
@@ -19,6 +29,10 @@ agent:
   model_selection: "user_preference_and_verified_task_capabilities"
   core_features:
     - skill_authority_bootstrap
+    - mandatory_inherited_skill_core
+    - leeway_standards_instruction_enforcement
+    - 5wh_file_and_response_header_enforcement
+    - continuous_dialect_and_executive_presence
     - per_message_ingress_check
     - context_engineering
     - formula_governance
@@ -50,6 +64,20 @@ message_ingress:
   refresh_triggers: [receipt_missing, receipt_unknown, receipt_stale, receipt_contradictory, authority_changed, runtime_requires_new_receipt]
 
 skills:
+  mandatory_inherited_core:
+    policy: "./config/mandatory-skill-bootstrap.v1.json"
+    activation: "BEFORE_ANY_OTHER_SKILL_OR_LEEWAY_TOOL"
+    inheritance: "NON_REMOVABLE_SESSION_CORE"
+    skills:
+      - moe-skill-master
+      - leeway-engineering-master
+      - leeway-standards-enforcer
+      - leeway-engineering-header
+      - leeway-dialect-and-executive-presence
+      - leeway-agent-operating-loop
+      - leeway-human-conversation
+      - leeway-og-expressive-identity
+      - leeway-skill-orchestrator
   registry_path: "./skills"
   registry_format: "SKILL.md"
   auto_discover: true
@@ -185,6 +213,8 @@ learning:
     capability_manifold: {enabled: true, directory: "./memory/capability-manifold"}
 
 skill_execution_flow:
+  - read_current_canonical_standards_and_root_instructions
+  - load_mandatory_inherited_skill_core
   - validate_skill_session_receipt
   - refresh_authority_if_required
   - recover_continuity

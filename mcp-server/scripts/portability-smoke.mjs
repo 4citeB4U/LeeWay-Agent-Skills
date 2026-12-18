@@ -1,3 +1,15 @@
+/*
+LEEWAY HEADER — DO NOT REMOVE
+REGION: LEEWAY.AGENT_SKILLS.MCP.PORTABILITY_TEST
+TAG: TEST.MCP.MANDATORY_BOOTSTRAP_PORTABILITY.V1
+5WH:
+WHAT = Qualify portable MCP skill loading after mandatory bootstrap.
+WHY = Ensure the inherited LeeWay core is delivered before specialist skills on arbitrary working directories.
+WHO = LeeWay Agent Skills maintainers and CI.
+WHERE = mcp-server/scripts/portability-smoke.mjs
+WHEN = 2026-12-18
+HOW = Run the built MCP server from an unrelated temporary working directory and verify bootstrap and specialist skill prompts.
+*/
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +21,8 @@ const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'leeway-portability-'));
 const client = new Client({ name: 'leeway-portability-verifier', version: '1.0.0' }, { capabilities: {} });
 try {
   await client.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL('../dist/index.js', import.meta.url))], cwd }));
+  const bootstrap = await client.callTool({ name: 'leeway_skill_bootstrap', arguments: {} });
+  assert.ok(!bootstrap.isError, 'Mandatory LeeWay skill bootstrap must load before specialist calls');
   const { tools } = await client.listTools();
   for (const name of ['leeway-formula-governance', 'leeway-human-conversation', 'leeway-triposr']) {
     assert.ok(tools.some(tool => tool.name === name));
