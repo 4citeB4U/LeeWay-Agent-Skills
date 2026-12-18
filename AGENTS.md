@@ -58,6 +58,8 @@ On every user message, `leeway-message-ingress-authority` checks whether that re
 **Check every message. Reload only when necessary.**
 
 ## Always-on core
+
+Mandatory foundational contracts for every compatible LeeWay client: `moe-skill-master` and `spatial-gpu-math-master`. Load both at bootstrap after canonical authority validation; revalidate on ingress when stale. MoE routing evaluates every mission through the existing Universal Capability Kernel and Skill Orchestrator. Spatial/GPU mathematics is conditionally executed when relevant. Select one or multiple focal skills with explicit dependencies, bounded parallelism and resource budgets. Agent Lee, Machine Consciousness and Model Hub clients must demonstrate actual source loading and routing behavior; missing foundation blocks governed skill dispatch, not unrelated authorized diagnosis. Neither skill grants execution authority or replaces Formula, Runtime, Parallel Workplane, independent Veritas or Receipt Authority.
 1. `leeway-bootstrap-authority`
 2. `leeway-continuity-authority`
 3. `leeway-message-ingress-authority`
