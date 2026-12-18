@@ -23,6 +23,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveRuntimePrincipal } from './runtime-auth.js';
 import { buildSkillWavePlan } from '../../sdk/skill-matrix-wave-planner.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -114,8 +115,6 @@ function bootstrapRequiredResult() {
 
 const port = Number(process.env.PORT || process.env.LEEWAY_MCP_PORT || '8788');
 const host = process.env.LEEWAY_MCP_HOST || '0.0.0.0';
-const bearer = process.env.LEEWAY_MCP_BEARER_TOKEN || '';
-const publicReadonly = (process.env.LEEWAY_MCP_PUBLIC_READONLY || '').toLowerCase() === 'true';
 const allowedHosts = (process.env.LEEWAY_MCP_ALLOWED_HOSTS || '')
   .split(',')
   .map(v => v.trim().toLowerCase())
@@ -460,11 +459,11 @@ function buildServer(): McpServer {
   return server;
 }
 
-function isAuthorized(req: IncomingMessage): boolean {
-  if (publicReadonly) return true;
-  if (!bearer) return false;
-  const auth = req.headers.authorization || '';
-  return auth === `Bearer ${bearer}`;
+async function verifiedPrincipal(req: IncomingMessage) {
+  const authorization = typeof req.headers.authorization === 'string'
+    ? req.headers.authorization
+    : undefined;
+  return resolveRuntimePrincipal({ authorization });
 }
 
 function hostAllowed(req: IncomingMessage): boolean {
@@ -477,7 +476,7 @@ function hostAllowed(req: IncomingMessage): boolean {
 const handler = createMcpHandler(buildServer, { responseMode: 'json' });
 const nodeHandler = toNodeHandler(handler);
 
-const httpServer = createServer((req: IncomingMessage, res: ServerResponse) => {
+const httpServer = createServer(async (req: IncomingMessage, res: ServerResponse) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
 
   if (url.pathname === '/health') {
@@ -485,7 +484,7 @@ const httpServer = createServer((req: IncomingMessage, res: ServerResponse) => {
     res.end(JSON.stringify({
       status: 'ok',
       service: 'leeway-agent-skills-remote',
-      mode: publicReadonly ? 'PUBLIC_READONLY' : 'BEARER_REQUIRED',
+      mode: 'RUNTIME_OIDC_PRINCIPAL_REQUIRED',
     }));
     return;
   }
@@ -502,10 +501,12 @@ const httpServer = createServer((req: IncomingMessage, res: ServerResponse) => {
     return;
   }
 
-  if (!isAuthorized(req)) {
+  const principal = await verifiedPrincipal(req);
+  if (!principal) {
     res.writeHead(401, {
       'content-type': 'application/json',
       'www-authenticate': 'Bearer realm="leeway-mcp"',
+      'cache-control': 'no-store',
     });
     res.end(JSON.stringify({ error: 'unauthorized' }));
     return;
@@ -513,16 +514,16 @@ const httpServer = createServer((req: IncomingMessage, res: ServerResponse) => {
 
   const sessionId = req.headers['x-leeway-skill-session-id'];
   if (typeof sessionId !== 'string' || !/^[A-Za-z0-9._:-]{16,128}$/.test(sessionId)) {
-    res.writeHead(400, { 'content-type': 'application/json' });
+    res.writeHead(400, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     res.end(JSON.stringify({ error: 'LEEWAY_SKILL_SESSION_ID_REQUIRED' }));
     return;
   }
-  const authBinding = publicReadonly ? 'PUBLIC_READONLY' : (req.headers.authorization || '');
-  const key = createHash('sha256').update(`${authBinding}|${sessionId}`).digest('hex');
-  void bootstrapContext.run({ key }, () => nodeHandler(req, res));
+  const principalBinding = [principal.issuer, principal.subject, principal.clientId, sessionId].join('|');
+  const key = createHash('sha256').update(principalBinding).digest('hex');
+  await bootstrapContext.run({ key }, () => nodeHandler(req, res));
 });
 
 httpServer.listen(port, host, () => {
   console.error(`[LeeWay Remote MCP] http://${host}:${port}/mcp`);
-  console.error(`[LeeWay Remote MCP] auth=${publicReadonly ? 'PUBLIC_READONLY' : bearer ? 'BEARER_REQUIRED' : 'BLOCKED_NO_TOKEN'}`);
+  console.error('[LeeWay Remote MCP] auth=RUNTIME_OIDC_PRINCIPAL_REQUIRED');
 });
