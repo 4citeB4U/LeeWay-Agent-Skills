@@ -33,6 +33,7 @@ Before using any other LeeWay skill, workflow, tool, device capability, reposito
 
 1. Load the LeeWay Standards authority and the applicable root AGENTS.md and MEMORY.md.
 2. Load the mandatory inherited skill set:
+   - moe-skill-master
    - leeway-engineering-master
    - leeway-standards-enforcer
    - leeway-engineering-header
