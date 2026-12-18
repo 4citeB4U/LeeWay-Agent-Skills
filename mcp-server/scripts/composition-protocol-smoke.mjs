@@ -19,6 +19,8 @@ const client=new Client({name:'leeway-composition-parity',version:'1.0.0'});
 const transport=new StdioClientTransport({command:process.execPath,args:['dist/index.js']});
 try{
  await client.connect(transport);
+ const bootstrap=await client.callTool({name:'leeway_skill_bootstrap',arguments:{}});
+ if(bootstrap.isError)throw Error('MANDATORY_SKILL_BOOTSTRAP_FAILED');
  const tools=(await client.listTools()).tools.map(t=>t.name);
  if(!tools.includes('leeway_compose_skills'))throw Error('COMPOSE_NOT_LISTED');
  const result=await client.callTool({name:'leeway_compose_skills',arguments:{requestId,skillIds}});
