@@ -62,6 +62,10 @@ node scripts/leeway-agents/header-injector.js
 
 📖 **Docs**: [Leeway Standards Compliance](documents/LEEWAY_STANDARDS_COMPLIANCE.md) | [Integration Guide](documents/LEEWAY_INTEGRATION_GUIDE.md)
 
+## Governed Recursive Self-Improvement
+
+The mandatory inherited core includes `recursive-self-improvement`. It coordinates evidence capture, archived skill candidates, held-out transfer evaluation, independent Veritas, canonical Receipt Authority, explicit approval, and Learning Ledger promotion. Supporting specialist skills are `recursive-learning-ledger` and `learning-skill-engine`. Candidate generation is not promotion: protected governance, security, identity, Formula, Receipt Authority, and Veritas remain outside self-modification scope. See `skills/recursive-self-improvement/SKILL.md` and `skills/learning-skill-engine/references/engine-contract.json`.
+
 ## MCP Server - Use Skills as Tools
 
 Leeway Agent Skills is available as an **MCP (Model Context Protocol) server**. It currently discovers 44 enabled legacy-registry entries and 499 portable `SKILL.md` files, then adds 49 bounded operational tools for a locally verified total of 592 protocol-listed tools.
