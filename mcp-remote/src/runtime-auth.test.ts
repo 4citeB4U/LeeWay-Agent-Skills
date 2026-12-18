@@ -114,3 +114,24 @@ test("HTTP failures and invalid content types fail closed", async () => {
     }), null);
   }
 });
+
+test("plain HTTP loopback is accepted only for explicit test mode", async () => {
+  const loopbackEnv = {
+    NODE_ENV: "test",
+    LEEWAY_RUNTIME_AUTH_INTROSPECTION_URL: "http://127.0.0.1:8788/oauth/token-introspection"
+  };
+  const fetchImpl: typeof fetch = async () => new Response(JSON.stringify(principal), {
+    status: 200, headers: { "content-type": "application/json" }
+  });
+  const testResult = await resolveRuntimePrincipal({
+    authorization: "Bearer test-token", env: loopbackEnv, fetchImpl, now: () => 1800000000000
+  });
+  assert.equal(testResult?.subject, principal.subject);
+  const productionResult = await resolveRuntimePrincipal({
+    authorization: "Bearer test-token",
+    env: { ...loopbackEnv, NODE_ENV: "production" },
+    fetchImpl,
+    now: () => 1800000000000
+  });
+  assert.equal(productionResult, null);
+});
