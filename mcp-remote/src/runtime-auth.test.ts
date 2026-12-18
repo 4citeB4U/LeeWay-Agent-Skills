@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { resolveRuntimePrincipal } from "./runtime-auth.js";
 
-const env = { LEEWAY_RUNTIME_AUTH_INTROSPECTION_URL: "https://runtime.example.test/oauth/token-introspection" };
+const env = { LEEWAY_RUNTIME_PRINCIPAL_VERIFICATION_URL: "https://runtime.example.test/oauth/principal-verification" };
 const principal = {
-  active: true,
+  verified: true,
+  verification: "CANONICAL_RUNTIME_JWT_VERIFIER",
+  revocationStatus: "NOT_CHECKED",
   issuer: "https://zitadel.example.test",
   subject: "subject-12345678",
   clientId: "client-123",
@@ -24,14 +26,14 @@ test("introspection endpoint must be exact HTTPS resource path", async () => {
   let calls = 0;
   const fetchImpl = async () => { calls += 1; return new Response(JSON.stringify(principal)); };
   for (const value of [
-    "http://runtime.example.test/oauth/token-introspection",
+    "http://runtime.example.test/oauth/principal-verification",
     "https://runtime.example.test/other",
-    "https://user:pass@runtime.example.test/oauth/token-introspection",
-    "https://runtime.example.test/oauth/token-introspection?redirect=https://evil.test"
+    "https://user:pass@runtime.example.test/oauth/principal-verification",
+    "https://runtime.example.test/oauth/principal-verification?redirect=https://evil.test"
   ]) {
     assert.equal(await resolveRuntimePrincipal({
       authorization: "Bearer token",
-      env: { LEEWAY_RUNTIME_AUTH_INTROSPECTION_URL: value },
+      env: { LEEWAY_RUNTIME_PRINCIPAL_VERIFICATION_URL: value },
       fetchImpl
     }), null);
   }
@@ -59,7 +61,7 @@ test("valid caller token is forwarded only to Runtime and minimized principal is
     now: () => 1800000000000
   });
   assert.deepEqual(observed, {
-    url: env.LEEWAY_RUNTIME_AUTH_INTROSPECTION_URL,
+    url: env.LEEWAY_RUNTIME_PRINCIPAL_VERIFICATION_URL,
     method: "POST",
     authorization: "Bearer caller-token",
     redirect: "error"
@@ -69,17 +71,19 @@ test("valid caller token is forwarded only to Runtime and minimized principal is
     subject: "subject-12345678",
     clientId: "client-123",
     scopes: ["agent.skills.read"],
-    expiresAt: 1890000000
+    expiresAt: 1890000000,
+    revocationStatus: "NOT_CHECKED"
   });
   assert.equal(JSON.stringify(result).includes("caller-token"), false);
 });
 
 test("inactive, missing-scope, expired, malformed, and oversized assertions fail closed", async () => {
   const cases = [
-    { ...principal, active: false },
+    { ...principal, verified: false },
     { ...principal, scopes: ["read:runtime"] },
     { ...principal, expiresAt: 1700000000 },
     { ...principal, issuer: "http://zitadel.example.test" },
+    { ...principal, revocationStatus: "UNKNOWN" },
     { ...principal, subject: "x" }
   ];
   for (const candidate of cases) {
@@ -118,7 +122,7 @@ test("HTTP failures and invalid content types fail closed", async () => {
 test("plain HTTP loopback is accepted only for explicit test mode", async () => {
   const loopbackEnv = {
     NODE_ENV: "test",
-    LEEWAY_RUNTIME_AUTH_INTROSPECTION_URL: "http://127.0.0.1:8788/oauth/token-introspection"
+    LEEWAY_RUNTIME_PRINCIPAL_VERIFICATION_URL: "http://127.0.0.1:8788/oauth/principal-verification"
   };
   const fetchImpl: typeof fetch = async () => new Response(JSON.stringify(principal), {
     status: 200, headers: { "content-type": "application/json" }
