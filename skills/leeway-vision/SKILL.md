@@ -12,6 +12,21 @@ metadata:
   skills_mcp_surface: visual-capability-tools
 ---
 
+<!--
+LEEWAY HEADER — DO NOT REMOVE
+REGION: LEEWAY.AGENT_SKILLS.VISION
+TAG: SKILL.LEEWAY.VISION
+5WH:
+WHAT = Define the Agent Skills entrypoint for the canonical LeeWay Vision capability.
+WHY = Make visual artifact and live sensory capabilities discoverable without duplicating Vision, Device Bridge, or Runtime authorities.
+WHO = LeeWay Agent Skills contributors under Creator/Human Authority and LeeWay Standards.
+WHERE = skills/leeway-vision/SKILL.md
+WHEN = 2026-12-18 integration reconciliation.
+HOW = Route authorized image and sensory operations through existing Vision providers, Device Bridge admission, Runtime execution, and evidence gates.
+AUTHORITY = LeeWay Standards; 4citeB4U/Leeway-Agent-Lee-Vision owns Vision implementation; Device Bridge and Runtime retain their existing authorities.
+LICENSE = MIT; declared by the skill and inherited from the repository LICENSE.
+-->
+
 # LeeWay Vision — Agent Skills capability
 
 ## Purpose and ownership
