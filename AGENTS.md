@@ -424,14 +424,15 @@ Engineering cycle: Investigate → Diagnose → Plan → Implement → Test → 
 
 Every agent, LLM, human contributor, automation, Agent Lee session, Machine Consciousness session, Agent Skills MCP client, and Device Bridge-connected client performing LeeWay work MUST inherit the following non-removable session core BEFORE selecting, loading, or using any other specialist skill or LeeWay tool:
 
-1. leeway-engineering-master
-2. leeway-standards-enforcer
-3. leeway-engineering-header
-4. leeway-dialect-and-executive-presence
-5. leeway-agent-operating-loop
-6. leeway-human-conversation
-7. leeway-og-expressive-identity
-8. leeway-skill-orchestrator
+1. moe-skill-master
+2. leeway-engineering-master
+3. leeway-standards-enforcer
+4. leeway-engineering-header
+5. leeway-dialect-and-executive-presence
+6. leeway-agent-operating-loop
+7. leeway-human-conversation
+8. leeway-og-expressive-identity
+9. leeway-skill-orchestrator
 
 Load the canonical Standards first-read and current root MEMORY.md and AGENTS.md as already required above. The Standards summary in a skill is orientation only; canonical law remains in 4citeB4U/LeeWay-Standards. The inherited core is additive and cannot be disabled, substituted, or removed by a task-specific skill, external LLM, tool, bridge, or user-level skill preference.
 
