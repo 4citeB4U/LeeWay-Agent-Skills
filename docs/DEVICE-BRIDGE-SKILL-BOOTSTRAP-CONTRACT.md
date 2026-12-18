@@ -38,6 +38,12 @@ Before any LeeWay device capability, device read/write, native operation, or con
 - Never let a generic MCP connection or direct device-tool call bypass the bootstrap gate.
 - Preserve non-LeeWay device functionality only where its own policy permits it; do not mislabel it as LeeWay-governed work.
 
+## Stateless HTTP session binding
+
+For stateless HTTP MCP, the client must send a unique opaque X-Leeway-Skill-Session-Id header (16–128 characters from A–Z, a–z, 0–9, dot, underscore, colon or hyphen) on every tools/call request. The server binds the bootstrap state to the authenticated principal or bearer token plus this session ID. State expires after four hours of inactivity and resets on process restart; a reset requires a fresh bootstrap. Missing or invalid session identity is denied.
+
+This in-memory session cache is admission continuity only. It is not a durable receipt, device authorization, or production evidence.
+
 ## Session evidence
 
 Record, without secrets: session_id, authenticated principal reference, tenant reference, client identity, bootstrap policy ID/version, Agent Skills source revision, loaded skill IDs, source-read state, bootstrap timestamp/expiry, authorization decision reference, and resulting device operation correlation ID.
