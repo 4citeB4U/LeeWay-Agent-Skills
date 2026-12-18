@@ -16,6 +16,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:net';
+import { createServer as createHttpServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
 const socket = createServer();
@@ -24,7 +25,29 @@ await once(socket, 'listening');
 const port = socket.address().port;
 await new Promise(resolve => socket.close(resolve));
 const token = randomUUID();
-const server = spawn(process.execPath, [fileURLToPath(new URL('../../mcp-remote/dist/index.js', import.meta.url))], { env: { ...process.env, PORT: String(port), LEEWAY_MCP_HOST: '127.0.0.1', LEEWAY_MCP_BEARER_TOKEN: token, LEEWAY_MCP_PUBLIC_READONLY: 'false' }, stdio: ['ignore', 'pipe', 'pipe'] });
+const introspectionServer = createHttpServer((req, res) => {
+  if (req.method !== 'POST' || req.url !== '/oauth/principal-verification' ||
+      req.headers.authorization !== `Bearer ${token}`) {
+    res.writeHead(401, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    res.end(JSON.stringify({ active: false }));
+    return;
+  }
+  res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+  res.end(JSON.stringify({
+    verified: true,
+    verification: 'CANONICAL_RUNTIME_JWT_VERIFIER',
+    revocationStatus: 'NOT_CHECKED',
+    issuer: 'https://zitadel.ci.leeway.invalid',
+    subject: 'ci-subject-12345678',
+    clientId: 'ci-agent-skills-client',
+    scopes: ['agent.skills.read'],
+    expiresAt: Math.floor(Date.now() / 1000) + 300
+  }));
+});
+introspectionServer.listen(0, '127.0.0.1');
+await once(introspectionServer, 'listening');
+const introspectionPort = introspectionServer.address().port;
+const server = spawn(process.execPath, [fileURLToPath(new URL('../../mcp-remote/dist/index.js', import.meta.url))], { env: { ...process.env, NODE_ENV: 'test', PORT: String(port), LEEWAY_MCP_HOST: '127.0.0.1', LEEWAY_RUNTIME_PRINCIPAL_VERIFICATION_URL: `http://127.0.0.1:${introspectionPort}/oauth/principal-verification` }, stdio: ['ignore', 'pipe', 'pipe'] });
 const client = new Client({ name: 'leeway-remote-portability-verifier', version: '1.0.0' }, { capabilities: {} });
 try {
   await new Promise((resolve, reject) => {
@@ -32,7 +55,7 @@ try {
     const timer = setTimeout(() => reject(new Error(`Remote startup timed out: ${text}`)), 10000);
     server.once('error', error => { clearTimeout(timer); reject(error); });
     server.once('exit', code => { clearTimeout(timer); reject(new Error(`Remote exit ${code}: ${text}`)); });
-    server.stderr.on('data', data => { text += data; if (text.includes('auth=BEARER_REQUIRED')) { clearTimeout(timer); resolve(); } });
+    server.stderr.on('data', data => { text += data; if (text.includes('auth=RUNTIME_OIDC_PRINCIPAL_REQUIRED')) { clearTimeout(timer); resolve(); } });
   });
   const url = new URL(`http://127.0.0.1:${port}/mcp`);
   const sessionId = randomUUID();
@@ -71,4 +94,6 @@ try {
 } finally {
   await client.close();
   if (server.exitCode === null) { const ended = once(server, 'exit'); server.kill(); await ended; }
+  introspectionServer.closeAllConnections();
+  await new Promise(resolve => introspectionServer.close(resolve));
 }
