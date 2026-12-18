@@ -576,7 +576,7 @@ Provide structured, actionable output that can be directly used.
       + communicationsToolDefinitions.length
       + deviceCapabilityToolDefinitions.length;
     console.error(
-      `[Leeway Skills MCP] Serving ${this.skills.size + boundedCapabilityTools} tools (${this.skills.size} skill tools + ${boundedCapabilityTools} bounded capability tools)`,
+      `[Leeway Skills MCP] Serving ${this.skills.size + boundedCapabilityTools + 1} tools (${this.skills.size} skill tools + 1 composition tool + ${boundedCapabilityTools} bounded capability tools)`,
     );
     console.error("[Leeway Skills MCP] Ready to accept tool calls from LLMs");
   }
