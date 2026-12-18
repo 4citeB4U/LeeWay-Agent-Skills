@@ -24,33 +24,39 @@ const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url))
 const skillsRoot = path.join(repositoryRoot, "skills");
 const scenariosPath = path.join(repositoryRoot, "config", "multi-skill-scenarios.json");
 
-async function discoverCanonicalSkillIds(root) {
-  const ids = new Set();
+async function discoverCanonicalSkillPaths(root) {
+  const paths = new Map();
 
   async function walk(directory) {
     const entries = await fs.readdir(directory, { withFileTypes: true });
     for (const entry of entries) {
+      if (entry.name === ".git" || entry.name === "node_modules") continue;
       const fullPath = path.join(directory, entry.name);
       if (entry.isDirectory()) {
-        if (entry.name === ".git" || entry.name === "node_modules") continue;
         await walk(fullPath);
       } else if (entry.isFile() && entry.name === "SKILL.md") {
         const source = await fs.readFile(fullPath, "utf8");
         const frontmatter = source.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
-        const name = frontmatter?.[1].match(/^name:\s*([a-z0-9][a-z0-9-]{1,99})\s*$/m)?.[1];
-        if (name) ids.add(name);
+        const name = frontmatter?.[1].match(/^name:\s*(?:"([^"]+)"|'([^']+)'|([^#\r\n]+?))\s*(?:#.*)?$/m);
+        const canonicalId = (name?.[1] ?? name?.[2] ?? name?.[3] ?? "").trim();
+        if (canonicalId) {
+          const relativePath = path.relative(root, fullPath).split(path.sep).join("/");
+          const existing = paths.get(canonicalId) ?? [];
+          existing.push(relativePath);
+          paths.set(canonicalId, existing);
+        }
       }
     }
   }
 
   await walk(root);
-  return ids;
+  return paths;
 }
 
 test("configured multi-skill scenarios resolve canonical skills, verifier and recovery", async () => {
-  const [scenarioSource, skillIds] = await Promise.all([
+  const [scenarioSource, skillPaths] = await Promise.all([
     fs.readFile(scenariosPath, "utf8"),
-    discoverCanonicalSkillIds(skillsRoot),
+    discoverCanonicalSkillPaths(skillsRoot),
   ]);
   const manifest = JSON.parse(scenarioSource);
 
@@ -68,7 +74,8 @@ test("configured multi-skill scenarios resolve canonical skills, verifier and re
       `${scenario.id}: independent lanes missing`);
 
     for (const skillId of [...scenario.requiredSkills, scenario.verifier, scenario.recovery]) {
-      assert.ok(skillIds.has(skillId), `${scenario.id}: canonical skill missing: ${skillId}`);
+      assert.ok(skillPaths.has(skillId), `${scenario.id}: canonical skill missing: ${skillId}`);
+      assert.equal(skillPaths.get(skillId).length, 1, `${scenario.id}: canonical skill ID is ambiguous: ${skillId}`);
     }
 
     if (scenario.requiredSkills.length <= 8) {
@@ -80,6 +87,7 @@ test("configured multi-skill scenarios resolve canonical skills, verifier and re
 
       assert.equal(candidate.state, "COMPOSITION_CANDIDATE");
       assert.equal(candidate.nodes.length, scenario.requiredSkills.length);
+      assert.ok(candidate.nodes.every(node => typeof node.sourcePath === "string" && node.sourcePath.endsWith("/SKILL.md")));
       assert.equal(candidate.executionAuthorized, false);
       assert.equal(candidate.workflowExecuted, false);
       assert.equal(candidate.veritasPreVerified, false);
@@ -92,6 +100,7 @@ test("configured multi-skill scenarios resolve canonical skills, verifier and re
         scenario: scenario.id,
         skills: scenario.requiredSkills.length,
         candidate: "COMPOSED_NON_EXECUTING",
+        resolvedSources: candidate.nodes.map(node => node.sourcePath),
         verifier: scenario.verifier,
         recovery: scenario.recovery,
       });
