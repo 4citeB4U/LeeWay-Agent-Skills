@@ -1,3 +1,13 @@
+# LEEWAY HEADER — DO NOT REMOVE
+# REGION: LEEWAY.AGENT_SKILLS.RUNTIME_CONFIG
+# TAG: CONFIG.AGENT_RUNTIME.MANDATORY_SKILL_BOOTSTRAP.V1
+# 5WH:
+# WHAT = Configure Agent Lee's mandatory inherited skill core and skill execution flow.
+# WHY = Ensure standards, engineering, header and dialect skills load before specialist capabilities.
+# WHO = Creator/Human Authority; LeeWay Agent Skills maintainers.
+# WHERE = agent-config.yaml
+# WHEN = 2026-12-18
+# HOW = Machine-readable runtime configuration with a non-removable core and ordered skill bootstrap.
 ---
 # LEEWAY AGENT CONFIGURATION
 # Machine-readable runtime contract
