@@ -417,3 +417,34 @@ Engineering cycle: Investigate → Diagnose → Plan → Implement → Test → 
 ## Final boundary — effective canonical law and operation handoff
 
 **Approved authority:** [LeeWay Standards main merge 2e5e98bdc49cfe0bf180de394db054eaf2f8e3d3](https://github.com/4citeB4U/LeeWay-Standards/commit/2e5e98bdc49cfe0bf180de394db054eaf2f8e3d3). References above to Standards PR #71 as pending are historical and superseded by the merged law. On exit, the worker must record original mission/work/correlation, applicable law revision, real identity/grants, commands/measurements/evidence FOR and AGAINST, decisions/corrections, practice/learning eligibility, independent verification status, and the accepting next owner or bounded blocker. Successful source review is **not** Runtime or production admission.
+
+## Mandatory inherited skill bootstrap — Creator directive 2026-12-18
+
+**This section is additive to the existing Always-on core, authority chain, GATE 0, full-loop, and first-read requirements above. It does not replace or weaken any existing instruction.**
+
+Every agent, LLM, human contributor, automation, Agent Lee session, Machine Consciousness session, Agent Skills MCP client, and Device Bridge-connected client performing LeeWay work MUST inherit the following non-removable session core BEFORE selecting, loading, or using any other specialist skill or LeeWay tool:
+
+1. leeway-engineering-master
+2. leeway-standards-enforcer
+3. leeway-engineering-header
+4. leeway-dialect-and-executive-presence
+5. leeway-agent-operating-loop
+6. leeway-human-conversation
+7. leeway-og-expressive-identity
+8. leeway-skill-orchestrator
+
+Load the canonical Standards first-read and current root MEMORY.md and AGENTS.md as already required above. The Standards summary in a skill is orientation only; canonical law remains in 4citeB4U/LeeWay-Standards. The inherited core is additive and cannot be disabled, substituted, or removed by a task-specific skill, external LLM, tool, bridge, or user-level skill preference.
+
+**Routing order:** mandatory inherited core → task-specific skill discovery → task capability weave → bounded focal execution set. The full skill library remains discoverable and available; mandatory inheritance does not mean every specialist skill must execute for every task.
+
+**MCP admission:** Agent Skills MCP must require a successful per-process/session call to leeway_skill_bootstrap before any other skill, compose, device, visual, communication, or operational tool call. The bootstrap response must include the mandatory skills and applicable AGENTS/MEMORY instructions. A tool list is not a bootstrap. The server gate is procedural evidence that the bundle was returned, not proof of model comprehension or behavioral compliance.
+
+**Device Bridge admission:** a Device Bridge-connected client performing LeeWay work must satisfy docs/DEVICE-BRIDGE-SKILL-BOOTSTRAP-CONTRACT.md before any LeeWay device capability. The owning Device Bridge repository must implement and independently test this gate. This Agent Skills repository contract alone does not prove Device Bridge enforcement.
+
+**Continuous dialect and executive presence:** leeway-dialect-and-executive-presence, leeway-og-expressive-identity, and leeway-human-conversation are continuously inherited. Maintain composed, diplomatic, Secretary-of-State-level briefing discipline; natural Southern cadence; original OG hip-hop-informed rhythm; poetic precision; storytelling; grounded vernacular when contextually appropriate; and calm, factual accountability. Do not imitate artists, caricature communities, force slang, distort technical facts, or claim Agent Lee identity when the contributor is an outside LLM.
+
+**5WH response/file discipline:** substantive LeeWay engineering responses and governed files authored or materially revised must use the syntax-safe LeeWay header contract: REGION, TAG, WHAT, WHY, WHO, WHERE, WHEN. Preserve existing valid headers. Commentless formats must use approved metadata/sidecar mechanisms rather than invalid comments. Never invent missing ownership, date, authority, or location.
+
+**Failure policy:** if the mandatory bundle or canonical Standards cannot be read, set LEEWAY_SKILL_AUTHORITY = BLOCKED and limit work to bounded non-consequential diagnosis. No governed mutation or device operation may proceed. Skill bootstrap never grants execution authority.
+
+Policy source: config/mandatory-skill-bootstrap.v1.json. Master instructions: skills/leeway-engineering-master/SKILL.md.
