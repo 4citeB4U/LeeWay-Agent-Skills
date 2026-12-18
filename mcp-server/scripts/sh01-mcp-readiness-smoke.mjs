@@ -29,6 +29,12 @@ const textOf = result => result.content?.find(item => item.type === 'text')?.tex
 
 try {
   await client.connect(transport);
+  const bootstrap = await client.callTool({ name: 'leeway_skill_bootstrap', arguments: {} });
+  assert.notEqual(bootstrap.isError, true, 'Mandatory LeeWay skill bootstrap must precede specialist calls');
+  const bootstrapText = textOf(bootstrap);
+  for (const required of ['moe-skill-master', 'leeway-engineering-master', 'leeway-standards-enforcer', 'leeway-engineering-header', 'leeway-dialect-and-executive-presence', 'leeway-agent-operating-loop', 'leeway-human-conversation', 'leeway-og-expressive-identity', 'leeway-skill-orchestrator']) {
+    assert.ok(bootstrapText.includes(required), `Mandatory bootstrap missing ${required}`);
+  }
   const { tools } = await client.listTools();
   const names = tools.map(t => t.name);
   assert.equal(new Set(names).size, names.length, 'MCP tool identities must be unique');
