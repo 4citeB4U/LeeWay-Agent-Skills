@@ -37,7 +37,7 @@ No repository may copy another repository's authority. MCP tool discovery is not
 
 ## Skill coverage
 
-The unified inventory must retain every canonical `skills/**/SKILL.md`. Do not reduce the inventory to the historical 44-entry registry. At the 2026-12-18 integration baseline, the branch contains 504 portable skill entrypoints (503 at the original main revision plus the new Vision skill). Inventory count is source discovery only; it does not mean every skill is approved or executable.
+The unified inventory must retain every canonical `skills/**/SKILL.md`. Do not reduce the inventory to the historical 44-entry registry. At the verified 2026-12-18 integration baseline, the original main tree contains 509 portable skill entrypoints; this branch contains 512, adding exactly three new entrypoints: Browser Extension, Vision, and spatial GPU mathematics. Inventory count is source discovery only; it does not mean every skill is approved or executable. Inventory count is source discovery only; it does not mean every skill is approved or executable.
 
 Relevant focal skills and routing:
 
