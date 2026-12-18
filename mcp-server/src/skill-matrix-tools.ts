@@ -14,6 +14,7 @@ LICENSE: MIT
 */
 import fs from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import { buildSkillWavePlan } from "../../sdk/skill-matrix-wave-planner.js";
 
@@ -33,7 +34,8 @@ type WavePlan = {
   }>;
 };
 
-const repositoryRoot = path.resolve(__dirname, "../../");
+const moduleDirectory = path.dirname(fileURLToPath(import.meta.url));
+const repositoryRoot = path.resolve(moduleDirectory, "../../");
 const scenarioPath = path.join(repositoryRoot, "config", "multi-skill-scenarios.json");
 const wavePath = path.join(repositoryRoot, "config", "skill-matrix-wave-plans.json");
 
