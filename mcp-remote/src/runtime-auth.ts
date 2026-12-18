@@ -34,7 +34,11 @@ function configuredIntrospectionUrl(env: NodeJS.ProcessEnv): string | null {
   if (!raw) return null;
   try {
     const url = new URL(raw);
-    if (url.protocol !== "https:" || !url.hostname || url.username || url.password ||
+    const loopbackTest = env.NODE_ENV === "test" &&
+      ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
+    const secureTransport = url.protocol === "https:" ||
+      (url.protocol === "http:" && loopbackTest);
+    if (!secureTransport || !url.hostname || url.username || url.password ||
         url.search || url.hash || url.pathname !== "/oauth/token-introspection") return null;
     return url.toString();
   } catch {
