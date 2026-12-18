@@ -41,6 +41,7 @@ import {
   Tool,
 } from "@modelcontextprotocol/sdk/types.js";
 import fs from "fs/promises";
+import { createHash } from "node:crypto";
 import { composeSkillCandidate } from "../../sdk/skill-composition.js";
 import path from "path";
 import { fileURLToPath, pathToFileURL } from "url";
@@ -312,19 +313,19 @@ export class LeewaySkillsMCPServer {
   }
 
   private async loadMandatoryBootstrap(): Promise<string> {
-    const requiredSkills = [
-      "moe-skill-master",
-      "leeway-engineering-master",
-      "leeway-standards-enforcer",
-      "leeway-engineering-header",
-      "leeway-dialect-and-executive-presence",
-      "leeway-agent-operating-loop",
-      "leeway-human-conversation",
-      "leeway-og-expressive-identity",
-      "leeway-skill-orchestrator",
-    ];
     const root = path.resolve(__dirname, "../..");
-    const sections: string[] = [];
+    const policyText = await fs.readFile(path.join(root, "config/mandatory-skill-bootstrap.v1.json"), "utf-8");
+    const policy = JSON.parse(policyText) as { policy_id?: string; mandatory_skill_ids?: unknown };
+    if (policy.policy_id !== "LEEWAY.MANDATORY.SKILL.BOOTSTRAP.V1" ||
+        !Array.isArray(policy.mandatory_skill_ids) ||
+        !policy.mandatory_skill_ids.every((id: unknown) => typeof id === "string" && /^[a-z0-9-]+$/.test(id))) {
+      throw new Error("LEEWAY_SKILL_POLICY_MANIFEST_INVALID");
+    }
+    const requiredSkills = policy.mandatory_skill_ids as string[];
+    const policySha256 = createHash("sha256").update(policyText, "utf-8").digest("hex");
+    const sections: string[] = [
+      `## MANDATORY SKILL POLICY MANIFEST SHA-256\n\n${policySha256}`,
+    ];
     for (const file of ["AGENTS.md", "MEMORY.md"]) {
       const fullPath = path.join(root, file);
       sections.push(`## ROOT ${file}\n\n${await fs.readFile(fullPath, "utf-8")}`);
