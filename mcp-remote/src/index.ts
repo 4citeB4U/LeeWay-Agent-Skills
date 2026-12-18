@@ -10,7 +10,7 @@ WHY = Ensure remote clients receive the same non-removable Standards, engineerin
 WHO = Creator/Human Authority; LeeWay Agent Skills maintainers.
 WHERE = mcp-remote/src/index.ts
 WHEN = 2026-12-18
-HOW = Session-bound HTTP bootstrap, hash-identified skill sources, and fail-closed tool handlers.
+HOW = Session-bound HTTP bootstrap, hash-identified skill sources, deterministic plan-only matrix tooling, and fail-closed handlers.
 AUTHORITY: LeeWay Standards; bootstrap does not grant execution authority.
 LICENSE: MIT
 */
@@ -23,6 +23,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildSkillWavePlan } from '../../sdk/skill-matrix-wave-planner.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -320,6 +321,81 @@ function buildServer(): McpServer {
         .slice(0, limit)
         .map(s => ({ name: s.name, description: s.description, path: s.path }));
       return textResult(JSON.stringify(matches, null, 2));
+    },
+  );
+
+  server.registerTool(
+    'leeway_plan_skill_matrix',
+    {
+      description: 'Build a deterministic SHA-256-bound skill-matrix wave candidate from canonical LeeWay manifests. PLAN ONLY: read-only, requires successful mandatory bootstrap, never dispatches or authorizes execution.',
+      inputSchema: z.object({
+        scenarioId: z.string().min(1).max(128),
+        maxSkillsPerWave: z.number().int().min(1).max(8).default(8),
+      }),
+    },
+    async ({ scenarioId, maxSkillsPerWave }) => {
+      if (!getBootstrapState()?.complete) return bootstrapRequiredResult();
+      try {
+        const [scenarioSource, waveSource] = await Promise.all([
+          fs.readFile(path.join(repoRoot, 'config/multi-skill-scenarios.json'), 'utf8'),
+          fs.readFile(path.join(repoRoot, 'config/skill-matrix-wave-plans.json'), 'utf8'),
+        ]);
+        const scenarios = JSON.parse(scenarioSource) as {
+          scenarios: Array<{id: string; requiredSkills: string[]; verifier: string; recovery: string}>;
+        };
+        const manifest = JSON.parse(waveSource) as {
+          schemaVersion: string;
+          authority: string;
+          maxSkillsPerWave: number;
+          execution: {
+            authorized: boolean;
+            workflowExecuted: boolean;
+            veritasPreVerified: boolean;
+            veritasPostVerified: boolean;
+            receiptId: string | null;
+            learningLedgerId: string | null;
+          };
+          plans: Array<{scenarioId: string; dependencies: Array<{skillId: string; dependsOn: string[]; rationale: string}>}>;
+        };
+        if (manifest.schemaVersion !== '1.0.0' || manifest.authority !== 'PLAN_ONLY' ||
+            !Number.isInteger(manifest.maxSkillsPerWave) ||
+            manifest.maxSkillsPerWave < 1 || manifest.maxSkillsPerWave > 8 ||
+            maxSkillsPerWave > manifest.maxSkillsPerWave ||
+            manifest.execution.authorized !== false ||
+            manifest.execution.workflowExecuted !== false ||
+            manifest.execution.veritasPreVerified !== false ||
+            manifest.execution.veritasPostVerified !== false ||
+            manifest.execution.receiptId !== null ||
+            manifest.execution.learningLedgerId !== null) {
+          throw new Error('SKILL_MATRIX_MANIFEST_AUTHORITY_INVALID');
+        }
+        const scenario = scenarios.scenarios.find(item => item.id === scenarioId);
+        if (!scenario) throw new Error('SKILL_MATRIX_SCENARIO_NOT_FOUND');
+        const plan = manifest.plans.find(item => item.scenarioId === scenarioId);
+        if (!plan) throw new Error('SKILL_MATRIX_WAVE_PLAN_NOT_FOUND');
+        const candidate = buildSkillWavePlan({scenario, plan, maxSkillsPerWave});
+        return textResult(JSON.stringify({
+          state: 'SKILL_MATRIX_PLAN_CANDIDATE',
+          authority: 'PLAN_ONLY',
+          candidate,
+          execution: {
+            authorized: false,
+            workflowExecuted: false,
+            veritasPreVerified: false,
+            veritasPostVerified: false,
+            receiptId: null,
+            learningLedgerId: null,
+          },
+          nextGate: 'AUTHENTICATED_FORMULA_VERITAS_DISPATCH',
+        }, null, 2));
+      } catch (error) {
+        return textResult(JSON.stringify({
+          state: 'BLOCKED',
+          reason: error instanceof Error ? error.message : 'SKILL_MATRIX_PLAN_FAILED',
+          executionAuthorized: false,
+          workflowExecuted: false,
+        }, null, 2));
+      }
     },
   );
 
