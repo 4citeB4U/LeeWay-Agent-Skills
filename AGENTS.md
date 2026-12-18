@@ -449,3 +449,17 @@ Load the canonical Standards first-read and current root MEMORY.md and AGENTS.md
 **Failure policy:** if the mandatory bundle or canonical Standards cannot be read, set LEEWAY_SKILL_AUTHORITY = BLOCKED and limit work to bounded non-consequential diagnosis. No governed mutation or device operation may proceed. Skill bootstrap never grants execution authority.
 
 Policy source: config/mandatory-skill-bootstrap.v1.json. Master instructions: skills/leeway-engineering-master/SKILL.md.
+
+## Browser and device capability routing — mandatory
+
+For browser-facing work, load `skills/leeway-browser-extension/SKILL.md` and the canonical `skills/leeway-device-bridge/SKILL.md` together when the task crosses the browser/native boundary. For native device pairing, passports, grants, files, screen observation or UI control, use the Device Bridge skill as the focal contract. For browser tab navigation, visible-page observation, bookmarks, selected text and browser-session leases, use the Browser Extension skill as the focal contract.
+
+Preserve the owning-repository boundary:
+- Browser Extension implementation: `4citeB4U/LeeWay-Device-Bridge-Extension`.
+- Device identity, pairing, grants, relay and native operations: `4citeB4U/LEEWAY-DEVICE-BRIDGE`.
+- Portable discovery/composition: this Agent Skills repository.
+- Governed admission/execution: existing Runtime Fabric and LeeWay authorities.
+
+Do not conflate the Browser Extension native messaging JSON-RPC endpoint with the Agent Skills Device MCP HTTP `/tools/{route}` gateway. The Agent Skills source currently defines seven device tool identities, while the inspected Device Bridge gateway implements only `device.list` and `device.capabilities`; the other five remain NOT_QUALIFIED until their owning adapters, admission and evidence are implemented. Read `docs/architecture/BROWSER-DEVICE-SKILLS-INTEGRATION.md` before modifying either interface.
+
+A toolbar click, extension install, native-host hello, browser lease, tool listing or HTTP health response is not device execution or durable custody. Require authenticated subject/tenant/device/session binding, explicit capability scope, owner revocation, route-specific adapter evidence and downstream governance. During online-only development, work in GitHub and CI; do not install or pair physical devices.
