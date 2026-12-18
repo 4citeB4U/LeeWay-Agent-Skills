@@ -95,10 +95,27 @@ export async function executeSkillMatrixTool(
       schemaVersion: string;
       authority: string;
       maxSkillsPerWave: number;
+      execution: {
+        authorized: boolean;
+        workflowExecuted: boolean;
+        veritasPreVerified: boolean;
+        veritasPostVerified: boolean;
+        receiptId: string | null;
+        learningLedgerId: string | null;
+      };
       plans: WavePlan[];
     };
 
-    if (manifest.schemaVersion !== "1.0.0" || manifest.authority !== "PLAN_ONLY") {
+    if (manifest.schemaVersion !== "1.0.0" || manifest.authority !== "PLAN_ONLY" ||
+        !Number.isInteger(manifest.maxSkillsPerWave) ||
+        manifest.maxSkillsPerWave < 1 || manifest.maxSkillsPerWave > 8 ||
+        (maxSkillsPerWave as number) > manifest.maxSkillsPerWave ||
+        manifest.execution.authorized !== false ||
+        manifest.execution.workflowExecuted !== false ||
+        manifest.execution.veritasPreVerified !== false ||
+        manifest.execution.veritasPostVerified !== false ||
+        manifest.execution.receiptId !== null ||
+        manifest.execution.learningLedgerId !== null) {
       throw new Error("SKILL_MATRIX_MANIFEST_AUTHORITY_INVALID");
     }
 
