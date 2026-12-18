@@ -16,12 +16,12 @@ family=lucide
 glyph=server
 
 5WH:
-WHAT = Leeway Skills MCP Server - Exposes all Leeway Skills as callable MCP tools
-WHY = Enables Agent Lee and other LLMs to use skills as first-class tools via MCP protocol
+WHAT = LeeWay Skills MCP Server; delivers the mandatory inherited skill bundle before specialist skill and tool access
+WHY = Enforce non-removable LeeWay Standards, engineering, 5WH header, dialect and specialist skill inheritance
 WHO = Leeway Industries (By Leonard Jerome Lee)
 WHERE = mcp-server/src/index.ts
-WHEN = 2026
-HOW = Node.js MCP server that reads legacy registry entries and discovers portable SKILL.md files recursively
+WHEN = 2026-12-18
+HOW = Node.js MCP server that discovers portable skills, loads the mandatory core, and denies other tool calls until bootstrap succeeds
 
 AGENTS:
 SERVE
