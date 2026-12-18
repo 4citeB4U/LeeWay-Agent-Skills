@@ -1,3 +1,15 @@
+/*
+LEEWAY HEADER — DO NOT REMOVE
+REGION: LEEWAY.AGENT_SKILLS.MCP.REMOTE_TEST
+TAG: TEST.MCP.REMOTE_MANDATORY_BOOTSTRAP.V1
+5WH:
+WHAT = Qualify remote Agent Skills MCP bootstrap and specialist access.
+WHY = Prevent HTTP MCP clients from bypassing the mandatory inherited LeeWay skill core.
+WHO = LeeWay Agent Skills maintainers and CI.
+WHERE = mcp-server/scripts/remote-portability-smoke.mjs
+WHEN = 2026-12-18
+HOW = Authenticated local HTTP MCP client with a session-bound bootstrap header.
+*/
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { spawn } from 'node:child_process';
@@ -23,9 +35,15 @@ try {
     server.stderr.on('data', data => { text += data; if (text.includes('auth=BEARER_REQUIRED')) { clearTimeout(timer); resolve(); } });
   });
   const url = new URL(`http://127.0.0.1:${port}/mcp`);
+  const sessionId = randomUUID();
   const denied = await fetch(url);
   assert.equal(denied.status, 401);
-  await client.connect(new StreamableHTTPClientTransport(url, { requestInit: { headers: { authorization: `Bearer ${token}` } } }));
+  await client.connect(new StreamableHTTPClientTransport(url, { requestInit: { headers: { authorization: `Bearer ${token}`, 'x-leeway-skill-session-id': sessionId } } }));
+  const bootstrap = await client.callTool({ name: 'leeway_skill_bootstrap', arguments: {} });
+  assert.ok(!bootstrap.isError, 'Remote MCP must deliver mandatory bootstrap before specialist tools');
+  const bootstrapData = JSON.parse(bootstrap.content[0].text);
+  assert.equal(bootstrapData.state, 'BOOTSTRAP_LOADED');
+  assert.equal(bootstrapData.loadedSkillIds.length, 8);
   const result = await client.callTool({ name: 'read_leeway_skill', arguments: { name: 'leeway-human-conversation' } });
   assert.ok(!result.isError);
   assert.ok(result.content?.some(item => item.type === 'text' && item.text.includes('LeeWay ecosystem portability law') && item.text.includes('SKILL DOCUMENTATION:')));
