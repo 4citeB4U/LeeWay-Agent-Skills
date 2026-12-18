@@ -19,7 +19,8 @@
     "leeway-agent-operating-loop",
     "leeway-human-conversation",
     "leeway-og-expressive-identity",
-    "leeway-skill-orchestrator"
+    "leeway-skill-orchestrator",
+    "recursive-self-improvement"
   ],
   "required_first_read": [
     "https://github.com/4citeB4U/LeeWay-Standards/blob/main/Docs/governance/LEEWAY-CANONICAL-ENGINEERING-LAWS.md",
@@ -48,7 +49,8 @@
   "notes": [
     "Skill loading is not proof of behavioral compliance.",
     "Client-reported loaded_skill_ids are evidence of a bootstrap response only unless independently attested.",
-    "This policy does not replace canonical Standards, authentication, authorization, Veritas, or Receipt Authority."
+    "This policy does not replace canonical Standards, authentication, authorization, Veritas, or Receipt Authority.",
+    "recursive-self-improvement coordinates bounded candidate learning; promotion remains controlled by independent Veritas, Receipt Authority, and explicit operator approval."
   ],
   "_leeway_header": {
     "region": "LEEWAY.AGENT_SKILLS.MANDATORY_BOOTSTRAP",
