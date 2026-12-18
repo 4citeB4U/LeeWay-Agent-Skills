@@ -19,6 +19,9 @@ on:
       - 'mcp-server/**'
       - 'mcp-remote/**'
       - 'skills/**'
+      - 'sdk/**'
+      - 'config/multi-skill-scenarios.json'
+      - 'tests/skill-matrix-qualification.test.mjs'
       - 'docs/SH01-AGENT-SKILLS-MCP-STANDALONE-READINESS.md'
       - '.github/workflows/sh01-mcp-qualification.yml'
   pull_request:
@@ -26,6 +29,9 @@ on:
       - 'mcp-server/**'
       - 'mcp-remote/**'
       - 'skills/**'
+      - 'sdk/**'
+      - 'config/multi-skill-scenarios.json'
+      - 'tests/skill-matrix-qualification.test.mjs'
       - 'docs/SH01-AGENT-SKILLS-MCP-STANDALONE-READINESS.md'
       - '.github/workflows/sh01-mcp-qualification.yml'
   workflow_dispatch:
@@ -59,6 +65,8 @@ jobs:
       - name: Existing bounded MCP regression tests
         working-directory: mcp-server
         run: npm test
+      - name: Governed multi-skill matrix scenario qualification
+        run: node --test tests/skill-matrix-qualification.test.mjs
       - name: Real stdio protocol smoke
         working-directory: mcp-server
         run: npm run test:protocol | tee ../sh01-mcp-protocol.jsonl
