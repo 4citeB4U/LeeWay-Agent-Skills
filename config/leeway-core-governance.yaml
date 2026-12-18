@@ -17,6 +17,28 @@ authority:
     - receipt
     - Learning Ledger
 
+mandatory_inherited_skill_core:
+  policy: config/mandatory-skill-bootstrap.v1.json
+  activation: BEFORE_ANY_OTHER_SKILL_OR_LEEWAY_TOOL
+  inheritance: NON_REMOVABLE_SESSION_CORE
+  required_first_read:
+    - LeeWay-Standards canonical Engineering Laws
+    - LeeWay-Standards R01-R25
+    - root AGENTS.md
+    - root MEMORY.md
+  skills:
+    - {id: leeway-engineering-master, path: skills/leeway-engineering-master/SKILL.md}
+    - {id: leeway-standards-enforcer, path: skills/leeway-standards-enforcer/SKILL.md}
+    - {id: leeway-engineering-header, path: skills/leeway-engineering-header/SKILL.md}
+    - {id: leeway-dialect-and-executive-presence, path: skills/leeway-dialect-and-executive-presence/SKILL.md}
+    - {id: leeway-agent-operating-loop, path: skills/leeway-agent-operating-loop/SKILL.md}
+    - {id: leeway-human-conversation, path: skills/leeway-human-conversation/SKILL.md}
+    - {id: leeway-og-expressive-identity, path: skills/leeway-og-expressive-identity/SKILL.md}
+    - {id: leeway-skill-orchestrator, path: skills/leeway-skill-orchestrator/SKILL.md}
+  specialist_skills_are_additive: true
+  bootstrap_does_not_grant_execution_authority: true
+  fail_closed_state: LEEWAY_SKILL_AUTHORITY_BLOCKED
+
 bootstrap:
   required_on_first_substantive_interaction: true
   skill: skills/leeway-bootstrap-authority/SKILL.md
@@ -52,6 +74,7 @@ conditional_core:
     trigger_when: [quantum_computing, hybrid_quantum_classical, quantum_simulation, post_quantum_security, quantum_ready_architecture]
 
 interaction_path:
+  - mandatory_inherited_skill_core
   - bootstrap
   - continuity
   - message_ingress
