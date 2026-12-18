@@ -1,72 +1,73 @@
 ---
 name: leeway-voice-fabric
-description: Governed use, development, integration, testing and promotion of the canonical LeeWay Voice Fabric for agents, workers, applications and Harnesses.
+description: Unified Agent Skills contract for LeeWay Voice Fabric, covering voice identity, speech synthesis, streaming, interruption, provider preparation, diagnostics, and governed Voice-to-Agent-Lee integration without duplicating the Voice Fabric runtime.
+version: 1.0.0
+tags: [leeway, voice, audio, speech, tts, stt, realtime, multimodal]
+license: MIT
+metadata:
+  authority: Creator/Human Authority > LeeWay Standards > Runtime/Voice Fabric admission
+  implementation_repository: 4citeB4U/LeeWay-Voice-Fabric
+  rtc_repository: 4citeB4U/LeeWay-Edge-RTC
+  runtime_repository: 4citeB4U/Leeway-Runtime-Fabric
 ---
 
-# LeeWay Voice Fabric
+# LeeWay Voice Fabric — Agent Skills capability
 
-Use the canonical voice service at `4citeB4U/LeeWay-Voice-Fabric`. Do not create application-owned divergent voice engines when the required capability can be satisfied through Voice Fabric.
+## Purpose and ownership
 
-## Purpose
+This skill makes LeeWay Voice Fabric a first-class capability discovered through the canonical LeeWay Agent Skills registry. Voice Fabric owns the canonical voice contract; this skill teaches Agent Lee and other authorized callers how to consume it.
 
-Voice Fabric provides model-, provider-, device-, OS- and path-agnostic speech capabilities. It is independently consumable and is also a capability used by the Sensory Harness.
+- Voice identity, voice catalog, browser SDK, provider routing, synthesis, streaming, and interruption: `4citeB4U/LeeWay-Voice-Fabric`.
+- Real-time session transport and multimodal session composition: existing LeeWay Edge RTC and Runtime Fabric contracts.
+- Agent Skills discovery and composition: this repository.
 
-## Required operating sequence
+Do not embed a second voice engine, copy voice identity logic into Agent Skills, create a competing voice registry, or let an LLM/provider define a divergent Agent Lee voice identity.
 
-1. Identify the caller and required speech capability.
-2. Resolve or require a `voicePackageId`.
-3. Query the canonical voice catalog/registry.
-4. Select a qualified provider adapter through Runtime Fabric.
-5. Prepare the selected voice package.
-6. Speak or stream ordered text.
-7. Preserve interruption semantics independently of upstream job cancellation.
-8. Capture software timing/evidence.
-9. Run acoustic/user verification when a claim depends on actual heard quality.
-10. If Formula evaluation is requested, collect 16×6 calibrated observations and call the canonical Formula evaluator through the authorized voice domain mapping.
-11. Preserve receipt and learning state only after Veritas.
+## Canonical Voice SDK surface
 
-## Voice identity
+The published Voice Fabric browser SDK exposes the existing `LeeWayVoiceClient` contract:
 
-Agent Lee uses `agent-lee-voice-one`. Other agents/workers do not inherit it automatically. Use `chatterbox-default-natural` as the ordinary shared default unless creator/policy selects another package.
+- Connection and lifecycle: `connect()`, `destroy()`.
+- Catalog and identity: `listVoices()`, `getVoice(voicePackageId)`, `selectVoice(voicePackageId)`.
+- Provider lifecycle: `prepare(provider)`, `configure(options)`, `status()`, `metrics()`, `probeDevice()`, `diagnostics(options)`, `selfTest(options)`.
+- Speech: `speak(text, options)`, `streamStart(streamId)`, `streamChunk(streamId, text)`, `streamEnd(streamId)`, `stop()`.
 
-## Package types
+The SDK connects to the existing same-origin Voice Fabric bridge using an origin-checked, per-client token and correlated request IDs. Use the canonical SDK and bridge; do not create an alternate iframe/message protocol.
 
-- `CLONED_REFERENCE`
-- `CHATTERBOX_DEFAULT_PROFILE`
+## Identity, routing, and interruption
 
-A package contains identity/configuration; it does not own reasoning.
+- Voice identity is independent of the reasoning model. Follow the current Creator-approved Voice Fabric registry and selection; do not hardcode a default speaker in this skill.
+- Provider selection and fallback must be explicit and observable. Never silently claim that a requested cloned voice was used when another provider actually spoke.
+- Preserve the one-mouth rule: only the active engine speaks at a time.
+- Stop/mute/interruption must cancel pending speech and invalidate stale queued segments without falsely claiming that the caller's reasoning task was cancelled.
+- Preserve clause order and discard stale queued speech after interruption.
+- Do not substitute operating-system or browser/system speech for a governed LeeWay voice route unless the existing authority explicitly admits that provider for the requested mode.
 
-## Streaming behavior
+## Online-first operating boundary
 
-Prefer progressive complete-clause/phrase speech rather than waiting for an entire generated answer. Preserve bounded queue, ordered words, one-mouth playback, one-segment lookahead and stale-audio suppression.
+The Voice Fabric repository documents a public browser surface and a hosted bridge origin. Online development may inspect and test the published SDK and CI without connecting a physical device. A browser provider may still require model assets, browser capabilities, or an explicitly prepared engine; the presence of the SDK or a GitHub Pages site does not prove synthesis, audible output, live dictation, or full-duplex conversation.
 
-## Interruption
+Do not initiate device pairing, native-host installation, or physical-device tests during online-only development. Do not claim 24/7 speech or always-on listening merely from a static page, SDK method, route registry, or configuration flag.
 
-`speech.cancel` cancels audible/queued speech. It does not cancel the parent work item.
+## MCP and browser boundary
 
-## Portability
+The current Agent Skills MCP server publishes visual, communications, game-development, and Device Bridge tool groups. Its inspected source does **not** establish a dedicated Voice Fabric MCP tool group. Therefore:
 
-Track separately:
-- CONTRACT_PORTABLE
-- ADAPTER_IMPLEMENTED
-- PLATFORM_TESTED
+- Use the existing Voice Fabric browser SDK where the authorized web application provides its supported browser integration.
+- Do not invent MCP tool names or REST routes for voice operations.
+- Do not pass Voice Fabric secrets, bearer credentials, or private session tokens to page scripts or skill text.
+- If an Agent Skills MCP voice adapter is added later, it must wrap the canonical Voice Fabric API and receive a reviewed schema, explicit credential-provider contract, interruption semantics, and negative authorization tests before publication.
 
-Never treat repository presence, Pages deployment, model load or a successful tool call as acoustic proof.
+## Required reporting
 
-## Developer integration
+For each voice operation distinguish:
+- SDK/bridge discovered;
+- bridge connected;
+- provider prepared;
+- requested voice selected;
+- speech request accepted;
+- audio output actually observed;
+- interruption/stop observed;
+- independent verification and canonical receipt.
 
-External developers may use the Voice Fabric SDK/Pages service without adopting Sensory Harness. LeeWay internal systems should bind by logical capability and `voicePackageId`, not copied implementation files.
-
-## Formula boundary
-
-The semantic voice mapping is `voice-runtime-state-v1`. Until calibrated ranges and real observations exist:
-
-`FORMULA EVALUATION = NOT EXECUTED`
-
-Never invent missing ranges or Q69 results.
-
-## Creator-facing read-aloud authority
-
-For Agent Lee Creator-facing speech, use only `agent-lee-voice-one`. Do not substitute Windows System.Speech, browser default SpeechSynthesis, Chatterbox shared profiles or unrelated voices. If Voice One cannot execute, report `VOICE_UNAVAILABLE`.
-
-ChatGPT-native Read Aloud/voice is owned by the ChatGPT client. When the user chooses that surface, do not replace it with a LeeWay fallback voice.
+A successful `connect()` is not proof of speech. A successful `prepare()` is not proof of audible output. A route marked active is not proof of a live model or a human-audible Agent Lee conversation. Report missing gates honestly and fail closed.
