@@ -60,5 +60,14 @@
       "when": "2026-12-18"
     },
     "authority": "Creator/Human Authority > LeeWay Standards"
+  },
+  "http_session_binding": {
+    "header": "X-Leeway-Skill-Session-Id",
+    "required_for": "stateless HTTP MCP tools/call requests",
+    "format": "16-128 characters from A-Z, a-z, 0-9, dot, underscore, colon, hyphen",
+    "state_binding": "authenticated principal or bearer token plus session ID",
+    "inactivity_ttl_seconds": 14400,
+    "reset_on_process_restart": true,
+    "missing_header": "DENY"
   }
 }
