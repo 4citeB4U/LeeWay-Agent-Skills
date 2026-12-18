@@ -39,6 +39,8 @@ try {
   const denied = await fetch(url);
   assert.equal(denied.status, 401);
   await client.connect(new StreamableHTTPClientTransport(url, { requestInit: { headers: { authorization: `Bearer ${token}`, 'x-leeway-skill-session-id': sessionId } } }));
+  const preBootstrapSearch = await client.callTool({ name: 'search_leeway_skills', arguments: { query: 'security', limit: 3 } });
+  assert.match(preBootstrapSearch.content?.[0]?.text || '', /LEEWAY_SKILL_BOOTSTRAP_REQUIRED/, 'Remote search must not bypass mandatory bootstrap');
   const bootstrap = await client.callTool({ name: 'leeway_skill_bootstrap', arguments: {} });
   assert.ok(!bootstrap.isError, 'Remote MCP must deliver mandatory bootstrap before specialist tools');
   const bootstrapData = JSON.parse(bootstrap.content[0].text);
