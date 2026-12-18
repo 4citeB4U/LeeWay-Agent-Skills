@@ -37,6 +37,7 @@ mandatory_inherited_skill_core:
     - root AGENTS.md
     - root MEMORY.md
   skills:
+    - {id: moe-skill-master, path: skills/moe-skill-master/SKILL.md}
     - {id: leeway-engineering-master, path: skills/leeway-engineering-master/SKILL.md}
     - {id: leeway-standards-enforcer, path: skills/leeway-standards-enforcer/SKILL.md}
     - {id: leeway-engineering-header, path: skills/leeway-engineering-header/SKILL.md}
