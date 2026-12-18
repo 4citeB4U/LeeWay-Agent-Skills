@@ -29,6 +29,7 @@ const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '../..');
 const skillsRoot = path.join(repoRoot, 'skills');
 const mandatorySkillIds = [
+  'moe-skill-master',
   'leeway-engineering-master',
   'leeway-standards-enforcer',
   'leeway-engineering-header',
