@@ -18,12 +18,14 @@ on:
     paths:
       - 'mcp-server/**'
       - 'mcp-remote/**'
+      - 'skills/**'
       - 'docs/SH01-AGENT-SKILLS-MCP-STANDALONE-READINESS.md'
       - '.github/workflows/sh01-mcp-qualification.yml'
   pull_request:
     paths:
       - 'mcp-server/**'
       - 'mcp-remote/**'
+      - 'skills/**'
       - 'docs/SH01-AGENT-SKILLS-MCP-STANDALONE-READINESS.md'
       - '.github/workflows/sh01-mcp-qualification.yml'
   workflow_dispatch:

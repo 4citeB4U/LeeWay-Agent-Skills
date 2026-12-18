@@ -31,6 +31,10 @@ try {
   await client.connect(transport);
   const bootstrap = await client.callTool({ name: 'leeway_skill_bootstrap', arguments: {} });
   assert.notEqual(bootstrap.isError, true, 'Mandatory LeeWay skill bootstrap must precede specialist calls');
+  const bootstrapText = textOf(bootstrap);
+  for (const required of ['moe-skill-master', 'leeway-engineering-master', 'leeway-standards-enforcer', 'leeway-engineering-header', 'leeway-dialect-and-executive-presence', 'leeway-agent-operating-loop', 'leeway-human-conversation', 'leeway-og-expressive-identity', 'leeway-skill-orchestrator']) {
+    assert.ok(bootstrapText.includes(required), 'Mandatory bootstrap missing '+required);
+  }
   const { tools } = await client.listTools();
   const names = tools.map(t => t.name);
   assert.equal(new Set(names).size, names.length, 'MCP tool identities must be unique');
@@ -39,6 +43,10 @@ try {
     'leeway-veritas',
     'leeway-learning-ledger',
     'leeway_compose_skills',
+    'leeway-vision',
+    'leeway-voice-fabric',
+    'leeway-device-bridge',
+    'leeway-browser-extension',
     'game_run_build'
   ]) assert.ok(names.includes(name), 'MCP discovery missing '+name);
 
@@ -49,6 +57,19 @@ try {
   assert.notEqual(skill.isError, true, 'Existing skill must remain discoverable');
   assert.match(textOf(skill), /SKILL DOCUMENTATION:/);
   assert.match(textOf(skill), /Do not claim execution, rendering, deployment, validation, or PASS unless it actually occurred/);
+
+  for (const [name, requiredText] of [
+    ['leeway-device-bridge', /LEEWAY_DEVICE_MCP_GATEWAY_URL/],
+    ['leeway-browser-extension', /org\.leeway\.device_bridge/]
+  ]) {
+    const capability = await client.callTool({
+      name,
+      arguments: { instruction: 'Return the canonical skill instructions for SH-01 source contract verification.' }
+    });
+    assert.notEqual(capability.isError, true, name + ' must be readable');
+    assert.match(textOf(capability), /SKILL DOCUMENTATION:/);
+    assert.match(textOf(capability), requiredText, name + ' must expose its owning integration boundary');
+  }
 
   const missing = await client.callTool({
     name: 'sh01-unregistered-nonexistent-tool',
@@ -81,6 +102,8 @@ try {
     state: 'SOURCE_PROTOCOL_VERIFIED',
     transport: 'LOCAL_STDIO_REAL_MCP',
     discoveredToolCount: names.length,
+    visionSkillDiscovered: names.includes('leeway-vision'),
+    voiceFabricSkillDiscovered: names.includes('leeway-voice-fabric'),
     coreSkillRead: 'REFERENCE_ONLY',
     unsupportedTool: 'BLOCKED',
     unconfiguredNativeAction: 'BLOCKED_ADAPTER_UNCONFIGURED',
