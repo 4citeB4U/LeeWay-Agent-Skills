@@ -9,6 +9,8 @@ const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'leeway-portability-'));
 const client = new Client({ name: 'leeway-portability-verifier', version: '1.0.0' }, { capabilities: {} });
 try {
   await client.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL('../dist/index.js', import.meta.url))], cwd }));
+  const bootstrap = await client.callTool({ name: 'leeway_skill_bootstrap', arguments: {} });
+  assert.ok(!bootstrap.isError, 'Mandatory LeeWay skill bootstrap must load before specialist calls');
   const { tools } = await client.listTools();
   for (const name of ['leeway-formula-governance', 'leeway-human-conversation', 'leeway-triposr']) {
     assert.ok(tools.some(tool => tool.name === name));
