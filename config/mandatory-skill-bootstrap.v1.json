@@ -48,5 +48,17 @@
     "Skill loading is not proof of behavioral compliance.",
     "Client-reported loaded_skill_ids are evidence of a bootstrap response only unless independently attested.",
     "This policy does not replace canonical Standards, authentication, authorization, Veritas, or Receipt Authority."
-  ]
+  ],
+  "_leeway_header": {
+    "region": "LEEWAY.AGENT_SKILLS.MANDATORY_BOOTSTRAP",
+    "tag": "CONFIG.MANDATORY_SKILL_BOOTSTRAP.V1",
+    "five_wh": {
+      "what": "Define the non-removable LeeWay session skill core and its activation order.",
+      "why": "Ensure every connected contributor inherits Standards, engineering, header and dialect skills before specialist tools.",
+      "who": "Creator/Human Authority; LeeWay Agent Skills maintainers.",
+      "where": "config/mandatory-skill-bootstrap.v1.json",
+      "when": "2026-12-18"
+    },
+    "authority": "Creator/Human Authority > LeeWay Standards"
+  }
 }
