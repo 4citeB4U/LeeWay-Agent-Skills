@@ -3,6 +3,21 @@ name: spatial-gpu-math-master
 description: Solves advanced linear algebra, quaternions, geodesy, projections, and numerical stability for GPU compute, WebGPU shaders, CesiumJS, and Three.js.
 ---
 
+<!--
+LEEWAY HEADER — DO NOT REMOVE
+REGION: LEEWAY.AGENT_SKILLS.SPATIAL_GPU_MATH
+TAG: SKILL.SPATIAL.GPU.MATH.MASTER
+5WH:
+WHAT = Provide specialist mathematical guidance for spatial transforms, geometry, numerical stability, and GPU-oriented kernels.
+WHY = Make precision-sensitive spatial computation reusable without promoting it to the always-on mandatory skill core.
+WHO = LeeWay Agent Skills contributors under Creator/Human Authority and LeeWay Standards.
+WHERE = skills/spatial-gpu-math-master/SKILL.md
+WHEN = 2026-12-18 integration reconciliation.
+HOW = Apply explicit coordinate conventions, precision checks, edge-case validation, and evidence-based performance claims.
+AUTHORITY = LeeWay Standards; Golden Formula remains the canonical mathematical authority.
+LICENSE = MIT; inherited from the repository LICENSE.
+-->
+
 # spatial-gpu-math-master
 
 Execute precision-safe spatial, geometric and GPU mathematics. Foundational availability is mandatory; focal execution is conditional on relevance and authorization.
