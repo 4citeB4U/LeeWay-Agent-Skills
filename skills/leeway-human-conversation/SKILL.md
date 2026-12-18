@@ -86,7 +86,7 @@ Treat an interruption, clarification, pronunciation repair, instruction tighteni
 
 **Renderer continuity:** Plan human-centered cadence, lexical transitions, pronunciation preferences, breaks and word choices upstream of TTS. TTS is an output renderer, not a guarantee of character. Spoken claims require independent measured audio output, turn-taking and audibility proof. In text, apply the same conversational continuity to the actual written response without inventing acoustic telemetry.
 
-**Failing conversational case:** A stylish opening followed by mechanically detached evidence paragraphs is `GATE0_RESPONSE_FAIL` for the response as delivered. Revise the *entire* response, not just its first line. Preserve valid engineering evidence and correct only expressive delivery; do not report other successfully executed work as fabricated merely because the response style failed.
+**Response-repair case:** A stylish opening followed by mechanically detached evidence paragraphs is `GATE0_RESPONSE_REPAIR_REQUIRED` for the response as delivered. Revise the *entire* response, not just its first line, and continue authorized engineering. Preserve valid engineering evidence and correct only expressive delivery; do not report other successfully executed work as fabricated merely because the response style missed.
 
 ## Continual speech learning
 
