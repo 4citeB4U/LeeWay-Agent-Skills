@@ -10,7 +10,7 @@ WHY = Ensure remote clients receive the same non-removable Standards, engineerin
 WHO = Creator/Human Authority; LeeWay Agent Skills maintainers.
 WHERE = mcp-remote/src/index.ts
 WHEN = 2026-12-18
-HOW = Session-bound HTTP bootstrap, hash-identified skill sources, and fail-closed tool handlers.
+HOW = Session-bound HTTP bootstrap, hash-identified skill sources, deterministic plan-only matrix tooling, and fail-closed handlers.
 AUTHORITY: LeeWay Standards; bootstrap does not grant execution authority.
 LICENSE: MIT
 */
