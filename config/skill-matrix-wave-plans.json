@@ -1,0 +1,77 @@
+{
+  "_leeway_header": {
+    "region": "LEEWAY.SKILLS.MATRIX.WAVE_PLANS",
+    "tag": "CONFIG.SKILL_MATRIX.WAVE_PLANS.V1",
+    "five_wh": {
+      "what": "Declare deterministic dependency graphs for governed multi-skill scenarios.",
+      "why": "Preserve complete skill coverage, explicit dependencies, bounded waves and final verifier ordering.",
+      "who": "Creator/Human Authority; LeeWay Standards; Agent Skills maintainers.",
+      "where": "config/skill-matrix-wave-plans.json",
+      "when": "2026-12-18",
+      "how": "Map each canonical scenario to a complete acyclic dependency graph and plan-only wave limit."
+    },
+    "authority": "PLAN_ONLY; no dispatch, execution authorization, Veritas attestation, receipt or learning write.",
+    "license": "MIT"
+  },
+  "schemaVersion": "1.0.0",
+  "authority": "PLAN_ONLY",
+  "maxSkillsPerWave": 8,
+  "execution": {
+    "authorized": false,
+    "workflowExecuted": false,
+    "veritasPreVerified": false,
+    "veritasPostVerified": false,
+    "receiptId": null,
+    "learningLedgerId": null
+  },
+  "plans": [
+    {
+      "scenarioId": "3d-engineered-blueprint",
+      "dependencies": [
+        {"skillId":"leeway-3d-engineering-blueprint","dependsOn":[],"rationale":"Engineering intent and dimensional requirements establish the blueprint source of truth."},
+        {"skillId":"leeway-triposr","dependsOn":[],"rationale":"Source-image reconstruction can seed candidate geometry independently of blueprint authoring."},
+        {"skillId":"leeway-blender-mcp","dependsOn":["leeway-3d-engineering-blueprint","leeway-triposr"],"rationale":"The scenario rule assigns Blender refinement after engineering intent and TripoSR candidate geometry are available."},
+        {"skillId":"leeway-creative-rendering-engineering","dependsOn":["leeway-blender-mcp"],"rationale":"Rendering engineering consumes the refined Blender scene."},
+        {"skillId":"leeway-centered-skill-metrics","dependsOn":["leeway-creative-rendering-engineering"],"rationale":"The scenario assigns performance validation to the completed rendering candidate."},
+        {"skillId":"leeway-parallel-workplane","dependsOn":[],"rationale":"Workplane coordination is an independent orchestration capability for the parallel lanes."},
+        {"skillId":"leeway-veritas","dependsOn":["leeway-3d-engineering-blueprint","leeway-triposr","leeway-blender-mcp","leeway-creative-rendering-engineering","leeway-centered-skill-metrics","leeway-parallel-workplane"],"rationale":"The scenario explicitly assigns Veritas to measure and validate the complete candidate outputs."}
+      ]
+    },
+    {
+      "scenarioId": "production-web-application",
+      "dependencies": [
+        {"skillId":"leeway-company-capability-fabric","dependsOn":[],"rationale":"Company capability discovery establishes available organizational capabilities."},
+        {"skillId":"leeway-product-management","dependsOn":[],"rationale":"Product framing establishes the initial requirements and scope."},
+        {"skillId":"leeway-product-design-research","dependsOn":["leeway-product-management"],"rationale":"Research and UX work consume the product framing."},
+        {"skillId":"leeway-product-security","dependsOn":["leeway-product-management","leeway-product-design-research"],"rationale":"Security review consumes the agreed product requirements and user-facing design."},
+        {"skillId":"leeway-software-engineering","dependsOn":["leeway-company-capability-fabric","leeway-product-management","leeway-product-design-research"],"rationale":"Engineering consumes capability, product scope and design inputs."},
+        {"skillId":"leeway-sre-platform","dependsOn":["leeway-software-engineering","leeway-product-security"],"rationale":"Operational platform planning consumes the engineered application and its security constraints."},
+        {"skillId":"leeway-parallel-workplane","dependsOn":[],"rationale":"Workplane coordination is an independent orchestration capability for the parallel workstreams."},
+        {"skillId":"leeway-shiproom","dependsOn":["leeway-software-engineering","leeway-product-security","leeway-sre-platform","leeway-parallel-workplane"],"rationale":"Shiproom coordinates the implementation, security, operations and workplane evidence before release."},
+        {"skillId":"leeway-veritas","dependsOn":["leeway-company-capability-fabric","leeway-product-management","leeway-product-design-research","leeway-product-security","leeway-software-engineering","leeway-sre-platform","leeway-parallel-workplane","leeway-shiproom"],"rationale":"Independent verification is last and consumes all required workstream and shiproom results."}
+      ]
+    },
+    {
+      "scenarioId": "host-runtime-incident",
+      "dependencies": [
+        {"skillId":"leeway-agent-operating-loop","dependsOn":[],"rationale":"The operating loop establishes incident control and task continuity."},
+        {"skillId":"leeway-host-commander","dependsOn":["leeway-agent-operating-loop"],"rationale":"Host operations follow incident intake and operating-loop coordination."},
+        {"skillId":"leeway-sre-platform","dependsOn":["leeway-host-commander"],"rationale":"Reliability diagnosis consumes host-level observations."},
+        {"skillId":"leeway-product-security","dependsOn":["leeway-host-commander"],"rationale":"Security-integrity diagnosis consumes host-level observations and can proceed alongside reliability diagnosis."},
+        {"skillId":"leeway-parallel-workplane","dependsOn":[],"rationale":"Workplane coordination is an independent orchestration capability for diagnostic lanes."},
+        {"skillId":"leeway-veritas","dependsOn":["leeway-agent-operating-loop","leeway-host-commander","leeway-sre-platform","leeway-product-security","leeway-parallel-workplane"],"rationale":"Independent verification consumes incident diagnosis and repair/recovery evidence."}
+      ]
+    },
+    {
+      "scenarioId": "high-end-interactive-graphics",
+      "dependencies": [
+        {"skillId":"leeway-product-design-research","dependsOn":[],"rationale":"Interaction and accessibility requirements establish the experience constraints."},
+        {"skillId":"leeway-mathematical-sun","dependsOn":[],"rationale":"Mathematical and rendering foundations can be assessed independently of UX research."},
+        {"skillId":"leeway-parallel-workplane","dependsOn":[],"rationale":"Workplane coordination is an independent orchestration capability for graphics workstreams."},
+        {"skillId":"leeway-creative-rendering-engineering","dependsOn":["leeway-product-design-research","leeway-mathematical-sun"],"rationale":"Rendering implementation consumes the experience constraints and mathematical foundations."},
+        {"skillId":"leeway-centered-skill-metrics","dependsOn":["leeway-creative-rendering-engineering"],"rationale":"Frame-budget and performance validation consume the rendering candidate."},
+        {"skillId":"leeway-veritas","dependsOn":["leeway-product-design-research","leeway-mathematical-sun","leeway-parallel-workplane","leeway-creative-rendering-engineering","leeway-centered-skill-metrics"],"rationale":"Independent verification consumes all required experience, rendering and performance evidence."}
+      ]
+    }
+  ]
+}

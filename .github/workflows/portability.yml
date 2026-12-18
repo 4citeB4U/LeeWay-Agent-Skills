@@ -1,3 +1,16 @@
+# LEEWAY HEADER — DO NOT REMOVE
+# REGION: LEEWAY.SKILLS.PORTABILITY
+# TAG: LEEWAY.SKILLS.CORE.PORTABILITY.MATRIX
+# 5WH:
+# WHAT = Qualify LeeWay Agent Skills source and MCP portability across supported CI operating systems.
+# WHY = Detect path, platform, build and regression defects without treating CI as production hosting.
+# WHO = LeeWay Agent Skills maintainers under Creator/Human Authority and LeeWay Standards.
+# WHERE = .github/workflows/portability.yml
+# WHEN = 2026-12-18
+# HOW = Run source portability audits, workplane binding checks, skill matrix tests, MCP builds and protocol smoke tests on Linux, Windows and macOS.
+# AUTHORITY = SOURCE_CI_ONLY; no production deployment, device operation, Veritas decision, receipt or Learning Ledger admission.
+# LICENSE: MIT
+
 name: LeeWay core portability
 on: [push, pull_request, workflow_dispatch]
 permissions:
@@ -16,6 +29,7 @@ jobs:
           node-version: 22
       - run: node scripts/audit-portability.mjs
       - run: node scripts/verify-persistent-workplane-binding.mjs
+      - run: node --test tests/skill-matrix-qualification.test.mjs tests/skill-matrix-wave-planner.test.mjs
       - run: npm ci --ignore-scripts --prefix mcp-server
       - run: npm run build --prefix mcp-server
       - run: node mcp-server/scripts/portability-smoke.mjs

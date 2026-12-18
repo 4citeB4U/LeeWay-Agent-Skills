@@ -67,6 +67,8 @@ jobs:
         run: npm test
       - name: Governed multi-skill matrix scenario qualification
         run: node --test tests/skill-matrix-qualification.test.mjs
+      - name: Skill matrix DAG and bounded wave qualification
+        run: node --test tests/skill-matrix-wave-planner.test.mjs
       - name: Real stdio protocol smoke
         working-directory: mcp-server
         run: npm run test:protocol | tee ../sh01-mcp-protocol.jsonl
