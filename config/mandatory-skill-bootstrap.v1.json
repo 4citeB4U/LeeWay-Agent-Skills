@@ -11,6 +11,7 @@
   "activation": "BEFORE_ANY_OTHER_SKILL_OR_LEEWAY_TOOL",
   "inheritance": "NON_REMOVABLE_SESSION_CORE",
   "mandatory_skill_ids": [
+    "moe-skill-master",
     "leeway-engineering-master",
     "leeway-standards-enforcer",
     "leeway-engineering-header",
