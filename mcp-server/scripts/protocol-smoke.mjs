@@ -1,3 +1,15 @@
+/*
+LEEWAY HEADER — DO NOT REMOVE
+REGION: LEEWAY.AGENT_SKILLS.MCP.PROTOCOL_TEST
+TAG: TEST.MCP.MANDATORY_BOOTSTRAP_PROTOCOL.V1
+5WH:
+WHAT = Exercise LeeWay Skills MCP discovery and tool calls after mandatory bootstrap.
+WHY = Ensure the inherited skill bundle is delivered before specialist MCP operations.
+WHO = LeeWay Agent Skills maintainers and CI.
+WHERE = mcp-server/scripts/protocol-smoke.mjs
+WHEN = 2026-12-18
+HOW = Real stdio MCP SDK client against the built server.
+*/
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { gameDevelopmentToolDefinitions } from "../dist/game-development-tools.js";
