@@ -89,7 +89,7 @@ In AI Studio Agents:
 
 1. Create or open the Gemini agent.
 2. Add the LeeWay remote MCP endpoint as an external MCP server.
-3. Supply the bearer header through the supported secret/credential mechanism.
+3. Configure dynamic OAuth token acquisition and refresh for the Runtime Fabric resource with `agent.skills.read`; if the client cannot refresh short-lived tokens, do not use a static bearer secret as a substitute.
 4. Load `skills/leeway-google-ecosystem-bridge/GEMINI-BOOTSTRAP.md` as the agent bootstrap instruction.
 5. Ask Gemini to call `get_leeway_authority` first, then load only the skills relevant to the task.
 6. Keep Formula state truthful. Access to the skill server does not mean the Formula evaluator executed.
