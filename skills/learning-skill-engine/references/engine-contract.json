@@ -1,0 +1,71 @@
+{
+  "engine": "learning-skill-engine",
+  "version": "1.0.0",
+  "authority": "Creator/Human Authority > LeeWay Standards",
+  "ledger_target": "LeeWay-Learning-Ledger",
+  "candidate_policy": {
+    "immutable_parent": true,
+    "require_parent_hash": true,
+    "archive_before_evaluation": true,
+    "active_skill_overwrite_allowed": false,
+    "multi_parent_lineage_requires_explicit_schema": true
+  },
+  "promotion_gates": {
+    "require_target_regression_suite": true,
+    "require_held_out_transfer": true,
+    "require_independent_veritas": true,
+    "require_canonical_receipt_authority": true,
+    "require_operator_approval_for_side_effects": true,
+    "require_atomic_active_pointer": true,
+    "allow_unsigned_promotable_envelopes": false,
+    "allow_unverified_receipts": false,
+    "max_invariant_mutation_rate": 0
+  },
+  "frozen_components": [
+    "LeeWay Standards",
+    "Root of Trust",
+    "Golden Formula",
+    "Runtime authorization",
+    "Receipt Authority",
+    "LEEWAY-VERITAS",
+    "tenant isolation",
+    "security and revocation policy"
+  ],
+  "lifecycle_states": [
+    "CAPTURED",
+    "CANDIDATE",
+    "EVALUATED",
+    "PROMOTED",
+    "QUARANTINED",
+    "ROLLED_BACK",
+    "BLOCKED",
+    "NOT_EXECUTED"
+  ],
+  "required_evidence": [
+    "source_revision",
+    "candidate_id",
+    "parent_candidate_id",
+    "parent_hash",
+    "exact_diff",
+    "target_suite_results",
+    "held_out_transfer_results",
+    "sample_counts",
+    "statistical_confidence_bounds",
+    "invariant_mutation_rate",
+    "latency_delta",
+    "cost_delta",
+    "veritas_pre_reference",
+    "veritas_post_reference",
+    "canonical_receipt_reference",
+    "operator_approval_reference",
+    "rollback_target"
+  ],
+  "scheduler": {
+    "strategy": "policy-selected-adaptive",
+    "state_persistence_required": true,
+    "multi_worker_leases_required": true,
+    "fencing_tokens_required": true,
+    "deterministic_tie_breaking_required": true,
+    "session_memory_is_authority": false
+  }
+}

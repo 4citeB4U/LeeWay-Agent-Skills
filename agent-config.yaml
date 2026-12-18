@@ -78,6 +78,7 @@ skills:
       - leeway-human-conversation
       - leeway-og-expressive-identity
       - leeway-skill-orchestrator
+      - recursive-self-improvement
   registry_path: "./skills"
   registry_format: "SKILL.md"
   auto_discover: true

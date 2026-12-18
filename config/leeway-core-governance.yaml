@@ -46,6 +46,7 @@ mandatory_inherited_skill_core:
     - {id: leeway-human-conversation, path: skills/leeway-human-conversation/SKILL.md}
     - {id: leeway-og-expressive-identity, path: skills/leeway-og-expressive-identity/SKILL.md}
     - {id: leeway-skill-orchestrator, path: skills/leeway-skill-orchestrator/SKILL.md}
+    - {id: recursive-self-improvement, path: skills/recursive-self-improvement/SKILL.md}
   specialist_skills_are_additive: true
   bootstrap_does_not_grant_execution_authority: true
   fail_closed_state: LEEWAY_SKILL_AUTHORITY_BLOCKED
