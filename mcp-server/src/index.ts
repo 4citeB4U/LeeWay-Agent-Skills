@@ -64,6 +64,11 @@ import {
   executeDeviceCapabilityTool,
   isDeviceCapabilityTool,
 } from "./device-capability-tools.js";
+import {
+  executeSkillMatrixTool,
+  isSkillMatrixTool,
+  skillMatrixToolDefinitions,
+} from "./skill-matrix-tools.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -316,6 +321,7 @@ export class LeewaySkillsMCPServer {
         ...visualCapabilityToolDefinitions,
         ...communicationsToolDefinitions,
         ...deviceCapabilityToolDefinitions,
+        ...skillMatrixToolDefinitions,
       ];
 
       tools.push({name:"leeway_compose_skills",description:"Create a reference-only, SHA-256-bound multi-skill composition plan. Never executes.",inputSchema:{type:"object",properties:{requestId:{type:"string"},skillIds:{type:"array",items:{type:"string"},minItems:2,maxItems:8}},required:["requestId","skillIds"]}});
@@ -365,6 +371,14 @@ export class LeewaySkillsMCPServer {
         } catch(error) {
           return {content:[{type:"text" as const,text:JSON.stringify({state:"BLOCKED",reason:error instanceof Error?error.message:"INVALID_COMPOSITION"})}],isError:true};
         }
+      }
+
+      if (isSkillMatrixTool(toolName)) {
+        const result = await executeSkillMatrixTool(toolName, request.params.arguments);
+        return {
+          content: [{ type: "text" as const, text: result.text }],
+          isError: result.isError,
+        };
       }
 
       if (isGameDevelopmentTool(toolName)) {
@@ -574,7 +588,8 @@ Provide structured, actionable output that can be directly used.
     const boundedCapabilityTools = gameDevelopmentToolDefinitions.length
       + visualCapabilityToolDefinitions.length
       + communicationsToolDefinitions.length
-      + deviceCapabilityToolDefinitions.length;
+      + deviceCapabilityToolDefinitions.length
+      + skillMatrixToolDefinitions.length;
     console.error(
       `[Leeway Skills MCP] Serving ${this.skills.size + boundedCapabilityTools + 1} tools (${this.skills.size} skill tools + 1 composition tool + ${boundedCapabilityTools} bounded capability tools)`,
     );
