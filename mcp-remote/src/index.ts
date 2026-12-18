@@ -18,6 +18,8 @@ import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import * as z from 'zod/v4';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -260,7 +262,7 @@ function buildServer(): McpServer {
     },
     async ({ query, limit }) => {
       if (!getBootstrapState()?.complete) return bootstrapRequiredResult();
-      if (!bootstrapState?.complete) return bootstrapRequiredResult();
+      if (!getBootstrapState()?.complete) return bootstrapRequiredResult();
       const skills = await loadSkills();
       const q = (query || '').trim().toLowerCase();
       const filtered = q
@@ -282,7 +284,7 @@ function buildServer(): McpServer {
       inputSchema: z.object({ name: z.string().min(1) }),
     },
     async ({ name }) => {
-      if (!bootstrapState?.complete) return bootstrapRequiredResult();
+      if (!getBootstrapState()?.complete) return bootstrapRequiredResult();
       const skill = await findSkill(name);
       if (!skill) return textResult(`SKILL_NOT_FOUND: ${name}`);
       const portability = await fs.readFile(path.join(repoRoot, 'config/portability-contract.md'), 'utf8');
@@ -317,7 +319,7 @@ function buildServer(): McpServer {
       inputSchema: z.object({}),
     },
     async () => {
-      if (!bootstrapState?.complete) return bootstrapRequiredResult();
+      if (!getBootstrapState()?.complete) return bootstrapRequiredResult();
       const content = await fs.readFile(path.join(repoRoot, 'AGENTS.md'), 'utf8');
       return textResult(content);
     },
@@ -345,7 +347,7 @@ function buildServer(): McpServer {
       }),
     },
     async (args) => {
-      if (!bootstrapState?.complete) return bootstrapRequiredResult();
+      if (!getBootstrapState()?.complete) return bootstrapRequiredResult();
       const envelope = {
         protocol_version: 'LEEWAY-INTERMODEL-v1',
         task_id: args.task_id,
