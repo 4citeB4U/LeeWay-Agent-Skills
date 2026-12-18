@@ -113,13 +113,30 @@
         "path": "/api/persistent-workplane/jobs/:id/control",
         "capability": "workplane.job.control"
       }
-    ]
+    ],
+    "qualification": {
+      "state": "PARTIAL_SOURCE_ONLY",
+      "observedRuntimeCommit": "6c4d253fd5ac1ef52242ea1700570e385144e95f",
+      "managementReadRoutes": "SOURCE_PRESENT_CONTROL_TOKEN_GATED",
+      "enqueueAndControl": "NOT_FOUND_IN_INSPECTED_MANAGEMENT_ENTRYPOINT",
+      "managedMcpIngress": "NOT_ESTABLISHED",
+      "productionExecution": "NOT_ESTABLISHED",
+      "routeLaw": "Routes above describe required capabilities. Management token routes must not be exposed as public MCP operations. Scoped authenticated ingress and tenant-filtered redacted readback require separate qualification."
+    }
   },
   "adapterBindings": {
     "agentLeeRuntimeEndpointEnvironment": "LEEWAY_AGENT_RUNTIME_ENDPOINT",
     "bridgeRuntimeEndpointEnvironment": "LEEWAY_BRIDGE_RUNTIME_ENDPOINT",
-    "executionAuthorizationReference": "task.execution.authorizationEnv",
-    "adapterLaw": "A configured endpoint is not execution proof. The adapter must accept the job and runtime evidence must reach the work record before execution may be claimed."
+    "adapterLaw": "A configured endpoint is not execution proof. Runtime selects dedicated credentials from host configuration. Task-selected credentials are forbidden. Remote credential enforcement is proposed in Runtime PR #226 and requires owner acceptance and live qualification.",
+    "authorizationSelection": {
+      "owner": "RUNTIME_HOST",
+      "forbiddenTaskFields": [
+        "task.execution.authorizationEnv"
+      ],
+      "agentTokenEnvironment": "LEEWAY_AGENT_RUNTIME_AUTHORIZATION_TOKEN",
+      "bridgeTokenEnvironment": "LEEWAY_BRIDGE_RUNTIME_AUTHORIZATION_TOKEN",
+      "remoteRequirement": "PROPOSED_PR_226_NOT_DEPLOYMENT_PROOF"
+    }
   },
   "antiDuplicationLaw": [
     "Do not create a second Runtime Fabric for persistent workplane execution.",

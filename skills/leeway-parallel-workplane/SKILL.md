@@ -82,6 +82,8 @@ The canonical path is:
 
 `Parent Agent Lee control plane → leeway-parallel-workplane → LeeWay Runtime Fabric → automation-runtime durable job state → LeeWay Runtime Supervisor → existing Agent Lee Runtime / Bridge Runtime adapter → Veritas → receipt → Learning Ledger`.
 
+The binding's route list states required capabilities. Its qualification record distinguishes management read-route source from authenticated managed ingress and unqualified enqueue/control. Runtime host configuration owns dedicated credentials. Reject task-selected authorization fields. Runtime PR #226 remains a proposed remote enforcement change until accepted and qualified.
+
 A host may claim persistent execution only after it proves the configured adapter can authenticate to the canonical Runtime Fabric, the runtime accepted a stable `workId`, and inspectable runtime state shows the work actually advanced. Repository presence, a configured endpoint, a returned queue object, or source-level CI is insufficient by itself.
 
 If the active host cannot reach/authenticate to the bound Runtime Fabric, classify persistent execution `UNAVAILABLE` or `BLOCKED` at that adapter boundary and retain ordinary conversation plus real in-turn parallelism. Never simulate a background worker.
