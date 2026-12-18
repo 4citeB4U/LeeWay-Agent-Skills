@@ -60,7 +60,7 @@ try {
 
   for (const [name, requiredText] of [
     ['leeway-device-bridge', /LEEWAY_DEVICE_MCP_GATEWAY_URL/],
-    ['leeway-browser-extension', /org\\.leeway\\.device_bridge/]
+    ['leeway-browser-extension', /org\.leeway\.device_bridge/]
   ]) {
     const capability = await client.callTool({
       name,
