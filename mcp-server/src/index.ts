@@ -21,7 +21,7 @@ WHY = Enforce non-removable LeeWay Standards, engineering, 5WH header, dialect a
 WHO = Leeway Industries (By Leonard Jerome Lee)
 WHERE = mcp-server/src/index.ts
 WHEN = 2026-12-18
-HOW = Node.js MCP server that discovers portable skills, loads the mandatory core, and denies other tool calls until bootstrap succeeds
+HOW = Node.js MCP server that discovers portable skills, loads the mandatory core, and exposes bounded plan-only skill-matrix tooling after bootstrap succeeds
 
 AGENTS:
 SERVE
