@@ -3,7 +3,7 @@ LEEWAY HEADER — DO NOT REMOVE
 REGION: LEEWAY.AGENT_SKILLS.MCP.REMOTE.AUTH
 TAG: LEEWAY.AGENT_SKILLS.REMOTE.RUNTIME_PRINCIPAL.V1
 5WH:
-WHAT = Resolve remote MCP callers through the canonical Runtime Fabric principal-introspection endpoint.
+WHAT = Resolve remote MCP callers through the canonical Runtime Fabric principal-verification endpoint.
 WHY = Eliminate anonymous public-readonly and static-bearer identity shortcuts without duplicating Zitadel verification.
 WHO = LeeWay Agent Skills remote MCP; Runtime Fabric remains the identity verifier.
 WHERE = mcp-remote/src/runtime-auth.ts
@@ -30,7 +30,7 @@ export interface RuntimePrincipalOptions {
   now?: () => number;
 }
 
-function configuredIntrospectionUrl(env: NodeJS.ProcessEnv): string | null {
+function configuredPrincipalVerificationUrl(env: NodeJS.ProcessEnv): string | null {
   const raw = String(env.LEEWAY_RUNTIME_PRINCIPAL_VERIFICATION_URL || "").trim();
   if (!raw) return null;
   try {
@@ -91,7 +91,7 @@ export async function resolveRuntimePrincipal({
   now = Date.now
 }: RuntimePrincipalOptions): Promise<VerifiedRuntimePrincipal | null> {
   const match = /^Bearer ([^\s]+)$/.exec(authorization || "");
-  const endpoint = configuredIntrospectionUrl(env);
+  const endpoint = configuredPrincipalVerificationUrl(env);
   if (!match || !endpoint || typeof fetchImpl !== "function") return null;
 
   const controller = new AbortController();
