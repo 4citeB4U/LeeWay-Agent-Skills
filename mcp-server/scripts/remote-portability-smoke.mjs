@@ -43,7 +43,7 @@ try {
   assert.ok(!bootstrap.isError, 'Remote MCP must deliver mandatory bootstrap before specialist tools');
   const bootstrapData = JSON.parse(bootstrap.content[0].text);
   assert.equal(bootstrapData.state, 'BOOTSTRAP_LOADED');
-  assert.equal(bootstrapData.loadedSkillIds.length, 8);
+  assert.equal(bootstrapData.loadedSkillIds.length, 9);
   const result = await client.callTool({ name: 'read_leeway_skill', arguments: { name: 'leeway-human-conversation' } });
   assert.ok(!result.isError);
   assert.ok(result.content?.some(item => item.type === 'text' && item.text.includes('LeeWay ecosystem portability law') && item.text.includes('SKILL DOCUMENTATION:')));
