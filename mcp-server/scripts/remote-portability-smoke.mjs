@@ -8,7 +8,7 @@ WHY = Prevent HTTP MCP clients from bypassing the mandatory inherited LeeWay ski
 WHO = LeeWay Agent Skills maintainers and CI.
 WHERE = mcp-server/scripts/remote-portability-smoke.mjs
 WHEN = 2026-12-18
-HOW = Authenticated local HTTP MCP client with a session-bound bootstrap header.
+HOW = Authenticated local HTTP MCP client with a session-bound bootstrap header; verifies remote plan-only matrix access after bootstrap.
 */
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
@@ -41,11 +41,29 @@ try {
   await client.connect(new StreamableHTTPClientTransport(url, { requestInit: { headers: { authorization: `Bearer ${token}`, 'x-leeway-skill-session-id': sessionId } } }));
   const preBootstrapSearch = await client.callTool({ name: 'search_leeway_skills', arguments: { query: 'security', limit: 3 } });
   assert.match(preBootstrapSearch.content?.[0]?.text || '', /LEEWAY_SKILL_BOOTSTRAP_REQUIRED/, 'Remote search must not bypass mandatory bootstrap');
+  const preBootstrapMatrix = await client.callTool({ name: 'leeway_plan_skill_matrix', arguments: { scenarioId: 'production-web-application', maxSkillsPerWave: 8 } });
+  assert.match(preBootstrapMatrix.content?.[0]?.text || '', /LEEWAY_SKILL_BOOTSTRAP_REQUIRED/, 'Remote skill-matrix planning must not bypass mandatory bootstrap');
   const bootstrap = await client.callTool({ name: 'leeway_skill_bootstrap', arguments: {} });
   assert.ok(!bootstrap.isError, 'Remote MCP must deliver mandatory bootstrap before specialist tools');
   const bootstrapData = JSON.parse(bootstrap.content[0].text);
   assert.equal(bootstrapData.state, 'BOOTSTRAP_LOADED');
   assert.equal(bootstrapData.loadedSkillIds.length, 9);
+  const toolList = await client.listTools();
+  assert.ok(toolList.tools.some(tool => tool.name === 'leeway_plan_skill_matrix'), 'Remote MCP must expose the plan-only skill-matrix tool');
+  const matrix = await client.callTool({ name: 'leeway_plan_skill_matrix', arguments: { scenarioId: 'production-web-application', maxSkillsPerWave: 8 } });
+  assert.ok(!matrix.isError, 'Remote skill-matrix planning must succeed after mandatory bootstrap');
+  const matrixData = JSON.parse(matrix.content[0].text);
+  assert.equal(matrixData.state, 'SKILL_MATRIX_PLAN_CANDIDATE');
+  assert.equal(matrixData.authority, 'PLAN_ONLY');
+  assert.equal(matrixData.candidate.nodes.length, 9);
+  assert.ok(matrixData.candidate.waves.every(wave => wave.skillIds.length <= 8));
+  assert.equal(matrixData.candidate.executionAuthorized, false);
+  assert.equal(matrixData.candidate.workflowExecuted, false);
+  assert.equal(matrixData.execution.receiptId, null);
+  assert.equal(matrixData.execution.learningLedgerId, null);
+  const verifierNode = matrixData.candidate.nodes.find(node => node.skillId === matrixData.candidate.verifier);
+  assert.equal(verifierNode.role, 'FINAL_VERIFIER');
+  assert.equal(matrixData.candidate.waves.find(wave => wave.id === verifierNode.waveId).stage, Math.max(...matrixData.candidate.waves.map(wave => wave.stage)));
   const result = await client.callTool({ name: 'read_leeway_skill', arguments: { name: 'leeway-human-conversation' } });
   assert.ok(!result.isError);
   assert.ok(result.content?.some(item => item.type === 'text' && item.text.includes('LeeWay ecosystem portability law') && item.text.includes('SKILL DOCUMENTATION:')));
