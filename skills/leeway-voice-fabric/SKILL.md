@@ -57,6 +57,10 @@ Never treat repository presence, Pages deployment, model load or a successful to
 
 External developers may use the Voice Fabric SDK/Pages service without adopting Sensory Harness. LeeWay internal systems should bind by logical capability and `voicePackageId`, not copied implementation files.
 
+## Speech skills composition
+
+When Agent Lee produces spoken output, compose this canonical Voice Fabric skill with `leeway-speech-skills-engine`, `leeway-dialect-and-executive-presence`, `leeway-og-expressive-identity`, and `leeway-human-conversation`. The speech specialist owns receipt-aware mode selection, protected-token checks and prosody planning; this Voice Fabric skill continues to own voice package/provider selection and acoustic execution. The existing `RealtimeVoiceSession` remains the sole epoch and interruption authority. Do not add a parallel epoch counter or competing speech/conversation runtime.
+
 ## Formula boundary
 
 The semantic voice mapping is `voice-runtime-state-v1`. Until calibrated ranges and real observations exist:
