@@ -26,10 +26,10 @@ npm run build
 
 ## Run locally
 
-Configure the canonical Runtime Fabric principal-introspection URL. The caller must present a Zitadel access token accepted by Runtime Fabric and explicitly scoped with `agent.skills.read`.
+Configure the canonical Runtime Fabric principal-verification URL. The caller must present a Zitadel access token accepted by Runtime Fabric and explicitly scoped with `agent.skills.read`.
 
 ```powershell
-$env:LEEWAY_RUNTIME_AUTH_INTROSPECTION_URL = 'https://YOUR-LEEWAY-RUNTIME-HOST/oauth/token-introspection'
+$env:LEEWAY_RUNTIME_PRINCIPAL_VERIFICATION_URL = 'https://YOUR-LEEWAY-RUNTIME-HOST/oauth/principal-verification'
 $env:LEEWAY_MCP_HOST = '127.0.0.1'
 $env:LEEWAY_MCP_PORT = '8788'
 npm start
@@ -54,15 +54,15 @@ Gemini requires a remotely reachable Streamable HTTP endpoint, so localhost is o
 Recommended environment variables:
 
 ```text
-LEEWAY_RUNTIME_AUTH_INTROSPECTION_URL=https://YOUR-LEEWAY-RUNTIME-HOST/oauth/token-introspection
+LEEWAY_RUNTIME_PRINCIPAL_VERIFICATION_URL=https://YOUR-LEEWAY-RUNTIME-HOST/oauth/principal-verification
 LEEWAY_MCP_ALLOWED_HOSTS=mcp.example.com
 LEEWAY_MCP_HOST=0.0.0.0
 LEEWAY_MCP_PORT=8788
 ```
 
-The remote MCP does not accept static bearer secrets or anonymous public-readonly mode. Every `/mcp` request is checked by the existing Runtime Fabric Zitadel verifier through the configured HTTPS introspection endpoint. Runtime Fabric returns only the verified issuer, subject, client ID, and `agent.skills.read` scope; the raw token is never returned. The remote MCP binds bootstrap state to the verified principal plus the caller's session ID. Missing, invalid, expired, unscoped, oversized, or unreachable introspection responses fail closed.
+The remote MCP does not accept static bearer secrets or anonymous public-readonly mode. Every `/mcp` request is checked by the existing Runtime Fabric Zitadel verifier through the configured HTTPS principal-verification endpoint. Runtime Fabric returns only the verified issuer, subject, client ID, and `agent.skills.read` scope; it explicitly reports `revocationStatus=NOT_CHECKED` because the existing verifier validates JWT signature/issuer/audience/expiry/type but does not query an online revocation service. The raw token is never returned. The remote MCP binds bootstrap state to the verified principal plus the caller's session ID. Missing, invalid, expired, unscoped, oversized, or unreachable principal-verification responses fail closed.
 
-The Runtime Fabric deployment must expose `POST /oauth/token-introspection` and use the same canonical `LEEWAY_MCP_AUTH_ISSUER` and `LEEWAY_MCP_AUDIENCE` bindings as its existing MCP verifier. The access token must be issued for the Runtime Fabric MCP resource and carry `agent.skills.read`. Do not use a device-local Runtime endpoint or a public unauthenticated fallback.
+The Runtime Fabric deployment must expose `POST /oauth/principal-verification` and use the same canonical `LEEWAY_MCP_AUTH_ISSUER` and `LEEWAY_MCP_AUDIENCE` bindings as its existing MCP verifier. The access token must be issued for the Runtime Fabric MCP resource and carry `agent.skills.read`. Do not use a device-local Runtime endpoint or a public unauthenticated fallback.
 
 ## Gemini Interactions API
 
