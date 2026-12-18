@@ -36,8 +36,8 @@ async function discoverCanonicalSkillIds(root) {
         await walk(fullPath);
       } else if (entry.isFile() && entry.name === "SKILL.md") {
         const source = await fs.readFile(fullPath, "utf8");
-        const frontmatter = source.match(/^---\\s*\\r?\\n([\\s\\S]*?)\\r?\\n---/);
-        const name = frontmatter?.[1].match(/^name:\\s*([a-z0-9][a-z0-9-]{1,99})\\s*$/m)?.[1];
+        const frontmatter = source.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
+        const name = frontmatter?.[1].match(/^name:\s*([a-z0-9][a-z0-9-]{1,99})\s*$/m)?.[1];
         if (name) ids.add(name);
       }
     }
