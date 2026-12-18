@@ -52,14 +52,41 @@ try {
         if ([string]::IsNullOrWhiteSpace($id) -or [string]::IsNullOrWhiteSpace($repo) -or [string]::IsNullOrWhiteSpace($destinationRelative)) {
             throw 'BLOCKED: manifest source is missing id, repo, or destination.'
         }
+        if ($ref -notmatch '^[a-f0-9]{40}$') {
+            throw "BLOCKED: manifest source ref must be an immutable 40-character commit SHA: $id"
+        }
 
         Write-Step "Syncing $id from $repo@$ref"
         $cloneDir = Join-Path $tempRoot $id
-        & git clone --depth 1 --branch $ref --single-branch "https://github.com/$repo.git" $cloneDir
-        if ($LASTEXITCODE -ne 0) { throw "FAILED: git clone failed for $repo@$ref" }
+        New-Item -ItemType Directory -Path $cloneDir -Force | Out-Null
+        & git -C $cloneDir init --quiet
+        if ($LASTEXITCODE -ne 0) { throw "FAILED: git init failed for $repo@$ref" }
+        & git -C $cloneDir remote add origin "https://github.com/$repo.git"
+        if ($LASTEXITCODE -ne 0) { throw "FAILED: git remote setup failed for $repo@$ref" }
+        & git -C $cloneDir config core.longpaths true
+        if ($LASTEXITCODE -ne 0) { throw "FAILED: git long-path setup failed for $repo@$ref" }
+        & git -C $cloneDir fetch --depth 1 origin $ref
+        if ($LASTEXITCODE -ne 0) { throw "FAILED: git fetch failed for $repo@$ref" }
+        if ($sourcePath -ne '.') {
+            & git -C $cloneDir sparse-checkout init --no-cone
+            if ($LASTEXITCODE -ne 0) { throw "FAILED: git sparse-checkout initialization failed for $repo@$ref" }
+            $sparsePaths = @(
+                "/$sourcePath/",
+                '/LICENSE',
+                '/LICENSE.md',
+                '/LICENSE.txt',
+                '/NOTICE',
+                '/NOTICE.md'
+            )
+            & git -C $cloneDir sparse-checkout set --no-cone @sparsePaths
+            if ($LASTEXITCODE -ne 0) { throw "FAILED: git sparse-checkout setup failed for $repo@$ref" }
+        }
+        & git -C $cloneDir checkout --quiet --detach FETCH_HEAD
+        if ($LASTEXITCODE -ne 0) { throw "FAILED: git checkout failed for $repo@$ref" }
 
         $commit = (& git -C $cloneDir rev-parse HEAD).Trim()
         if ($LASTEXITCODE -ne 0 -or -not $commit) { throw "FAILED: could not resolve source commit for $repo@$ref" }
+        if ($commit -ne $ref) { throw "FAILED: resolved source commit did not match pinned ref for $repo" }
 
         $declaredSource = if ($sourcePath -eq '.') { $cloneDir } else { Join-Path $cloneDir $sourcePath }
         if (-not (Test-Path -LiteralPath $declaredSource)) {
