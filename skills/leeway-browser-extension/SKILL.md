@@ -11,6 +11,21 @@ metadata:
   mode: browser-capability-contract
 ---
 
+<!--
+LEEWAY HEADER — DO NOT REMOVE
+REGION: LEEWAY.AGENT_SKILLS.BROWSER_EXTENSION
+TAG: SKILL.LEEWAY.BROWSER.EXTENSION
+5WH:
+WHAT = Define the Agent Skills entrypoint for the canonical LeeWay Browser Extension.
+WHY = Provide consented browser capability routing without duplicating native device identity or execution authority.
+WHO = LeeWay Agent Skills contributors under Creator/Human Authority and LeeWay Standards.
+WHERE = skills/leeway-browser-extension/SKILL.md
+WHEN = 2026-12-18 integration reconciliation.
+HOW = Reference browser consent, bounded leases, tab-scoped actions, native messaging handoff, tenant isolation, and owning repositories.
+AUTHORITY = LeeWay Standards; 4citeB4U/LeeWay-Device-Bridge-Extension owns browser client implementation; 4citeB4U/LEEWAY-DEVICE-BRIDGE owns device authority.
+LICENSE = MIT; declared by the skill and inherited from the repository LICENSE.
+-->
+
 # LeeWay Browser Extension — Agent Skills capability
 
 ## Purpose and ownership
