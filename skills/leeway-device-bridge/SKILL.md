@@ -9,6 +9,21 @@ metadata:
   mode: device-capability-contract
 ---
 
+<!--
+LEEWAY HEADER — DO NOT REMOVE
+REGION: LEEWAY.AGENT_SKILLS.DEVICE_BRIDGE
+TAG: SKILL.LEEWAY.DEVICE.BRIDGE
+5WH:
+WHAT = Define the Agent Skills entrypoint for the canonical LeeWay Device Bridge.
+WHY = Keep discovery and routing separate from device identity, grants, native execution, and evidence custody.
+WHO = LeeWay Agent Skills contributors under Creator/Human Authority and LeeWay Standards.
+WHERE = skills/leeway-device-bridge/SKILL.md
+WHEN = 2026-12-18 integration reconciliation.
+HOW = Reference the owning Device Bridge, Zitadel identity, Runtime admission, scoped grants, adapters, revocation, and evidence boundaries.
+AUTHORITY = LeeWay Standards; Zitadel; Runtime Fabric; 4citeB4U/LEEWAY-DEVICE-BRIDGE owns device authority.
+LICENSE = MIT; declared by the skill and inherited from the repository LICENSE.
+-->
+
 # LeeWay Device Bridge Skill
 
 ## Purpose and ownership
