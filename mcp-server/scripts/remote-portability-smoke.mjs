@@ -26,7 +26,7 @@ const port = socket.address().port;
 await new Promise(resolve => socket.close(resolve));
 const token = randomUUID();
 const introspectionServer = createHttpServer((req, res) => {
-  if (req.method !== 'POST' || req.url !== '/oauth/token-introspection' ||
+  if (req.method !== 'POST' || req.url !== '/oauth/principal-verification' ||
       req.headers.authorization !== `Bearer ${token}`) {
     res.writeHead(401, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     res.end(JSON.stringify({ active: false }));
@@ -34,7 +34,9 @@ const introspectionServer = createHttpServer((req, res) => {
   }
   res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
   res.end(JSON.stringify({
-    active: true,
+    verified: true,
+    verification: 'CANONICAL_RUNTIME_JWT_VERIFIER',
+    revocationStatus: 'NOT_CHECKED',
     issuer: 'https://zitadel.ci.leeway.invalid',
     subject: 'ci-subject-12345678',
     clientId: 'ci-agent-skills-client',
@@ -45,7 +47,7 @@ const introspectionServer = createHttpServer((req, res) => {
 introspectionServer.listen(0, '127.0.0.1');
 await once(introspectionServer, 'listening');
 const introspectionPort = introspectionServer.address().port;
-const server = spawn(process.execPath, [fileURLToPath(new URL('../../mcp-remote/dist/index.js', import.meta.url))], { env: { ...process.env, NODE_ENV: 'test', PORT: String(port), LEEWAY_MCP_HOST: '127.0.0.1', LEEWAY_RUNTIME_AUTH_INTROSPECTION_URL: `http://127.0.0.1:${introspectionPort}/oauth/token-introspection` }, stdio: ['ignore', 'pipe', 'pipe'] });
+const server = spawn(process.execPath, [fileURLToPath(new URL('../../mcp-remote/dist/index.js', import.meta.url))], { env: { ...process.env, NODE_ENV: 'test', PORT: String(port), LEEWAY_MCP_HOST: '127.0.0.1', LEEWAY_RUNTIME_PRINCIPAL_VERIFICATION_URL: `http://127.0.0.1:${introspectionPort}/oauth/principal-verification` }, stdio: ['ignore', 'pipe', 'pipe'] });
 const client = new Client({ name: 'leeway-remote-portability-verifier', version: '1.0.0' }, { capabilities: {} });
 try {
   await new Promise((resolve, reject) => {
