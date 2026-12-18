@@ -3,6 +3,21 @@ name: leeway-voice-fabric
 description: Governed use, development, integration, testing and promotion of the canonical LeeWay Voice Fabric for agents, workers, applications and Harnesses.
 ---
 
+<!--
+LEEWAY HEADER — DO NOT REMOVE
+REGION: LEEWAY.AGENT_SKILLS.VOICE_FABRIC
+TAG: SKILL.LEEWAY.VOICE.FABRIC
+5WH:
+WHAT = Define the Agent Skills entrypoint for the canonical LeeWay Voice Fabric.
+WHY = Preserve one voice implementation authority while making speech capabilities discoverable and composable.
+WHO = LeeWay Agent Skills contributors under Creator/Human Authority and LeeWay Standards.
+WHERE = skills/leeway-voice-fabric/SKILL.md
+WHEN = 2026-12-18 integration reconciliation.
+HOW = Reference the owning Voice Fabric service, provider routing, package selection, streaming, interruption, and acoustic evidence gates.
+AUTHORITY = LeeWay Standards; 4citeB4U/LeeWay-Voice-Fabric owns implementation.
+LICENSE = MIT; inherited from the repository LICENSE.
+-->
+
 # LeeWay Voice Fabric
 
 Use the canonical voice service at `4citeB4U/LeeWay-Voice-Fabric`. Do not create application-owned divergent voice engines when the required capability can be satisfied through Voice Fabric.
