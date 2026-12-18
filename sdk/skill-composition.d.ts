@@ -11,7 +11,7 @@ export type SkillCompositionCandidate = {
   schema: 'leeway.skills.composition.candidate.v1';
   requestId: string;
   skillIds: readonly string[];
-  nodes: readonly {id:string;sha256:string;bytes:number;capabilityState:'REFERENCE_DISCOVERED'}[];
+  nodes: readonly {id:string;sourcePath:string;sha256:string;bytes:number;capabilityState:'REFERENCE_DISCOVERED'}[];
   planSha256:string;
   state:'COMPOSITION_CANDIDATE';
   executionAuthorized:false;
