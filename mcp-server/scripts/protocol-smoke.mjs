@@ -23,6 +23,8 @@ const transport = new StdioClientTransport({
 
 try {
   await client.connect(transport);
+  const bootstrap = await client.callTool({ name: 'leeway_skill_bootstrap', arguments: {} });
+  if (bootstrap.isError) throw new Error('Mandatory LeeWay skill bootstrap failed');
   const listed = await client.listTools();
   const names = listed.tools.map((tool) => tool.name);
   for (const name of requiredTools) {
