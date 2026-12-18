@@ -1,5 +1,19 @@
 #!/usr/bin/env node
 
+/*
+LEEWAY HEADER — DO NOT REMOVE
+REGION: LEEWAY.AGENT_SKILLS.MCP.REMOTE
+TAG: SERVER.AGENT_SKILLS.REMOTE.MANDATORY_BOOTSTRAP.V1
+5WH:
+WHAT = Provide authenticated remote HTTP access to LeeWay Agent Skills with mandatory inherited skill bootstrap.
+WHY = Ensure remote clients receive the same non-removable Standards, engineering, header and dialect core as stdio MCP clients.
+WHO = Creator/Human Authority; LeeWay Agent Skills maintainers.
+WHERE = mcp-remote/src/index.ts
+WHEN = 2026-12-18
+HOW = Session-bound HTTP bootstrap, hash-identified skill sources, and fail-closed tool handlers.
+AUTHORITY: LeeWay Standards; bootstrap does not grant execution authority.
+LICENSE: MIT
+*/
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import * as z from 'zod/v4';
