@@ -192,7 +192,7 @@ async function findSkill(name: string): Promise<SkillEntry | undefined> {
 }
 
 function buildServer(): McpServer {
-  const bootstrapState = currentBootstrapState();
+  const getBootstrapState = () => currentBootstrapState();
   const server = new McpServer({
     name: 'leeway-agent-skills-remote',
     version: '1.0.0',
@@ -205,6 +205,7 @@ function buildServer(): McpServer {
       inputSchema: z.object({}),
     },
     async () => {
+      const bootstrapState = getBootstrapState();
       if (!bootstrapState) return textResult(JSON.stringify({ ok: false, error: 'LEEWAY_SKILL_SESSION_ID_REQUIRED' }));
       try {
         const bundle = await loadMandatorySkillBundle();
@@ -244,7 +245,7 @@ function buildServer(): McpServer {
       }),
     },
     async ({ query, limit }) => {
-      if (!bootstrapState?.complete) return bootstrapRequiredResult();
+      if (!getBootstrapState()?.complete) return bootstrapRequiredResult();
       if (!bootstrapState?.complete) return bootstrapRequiredResult();
       const skills = await loadSkills();
       const q = (query || '').trim().toLowerCase();
