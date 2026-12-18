@@ -77,6 +77,7 @@ For each task:
 - **leeway-engineering-header** enforces file and response 5WH identity.
 - **leeway-dialect-and-executive-presence** governs continuous communication style.
 - Specialist skills own their narrow domains. Do not recreate their authority or duplicate their implementation.
+- For Agent Lee spoken output, compose `leeway-speech-skills-engine` with `leeway-voice-fabric`, `leeway-dialect-and-executive-presence`, `leeway-og-expressive-identity`, and `leeway-human-conversation`. Use it as a task-scoped specialist, not as an additional always-on mandatory bootstrap skill.
 
 ## Parallelism and conflict controls
 
