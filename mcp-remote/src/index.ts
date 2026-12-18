@@ -58,6 +58,14 @@ function currentBootstrapState() {
   return state;
 }
 async function loadMandatorySkillBundle() {
+  const policyText = await fs.readFile(path.join(repoRoot, 'config/mandatory-skill-bootstrap.v1.json'), 'utf8');
+  const policy = JSON.parse(policyText) as { policy_id?: string; mandatory_skill_ids?: unknown };
+  if (policy.policy_id !== 'LEEWAY.MANDATORY.SKILL.BOOTSTRAP.V1' ||
+      !Array.isArray(policy.mandatory_skill_ids) ||
+      JSON.stringify(policy.mandatory_skill_ids) !== JSON.stringify(mandatorySkillIds)) {
+    throw new Error('MANDATORY_SKILL_POLICY_MISMATCH');
+  }
+  const policySha256 = createHash('sha256').update(policyText, 'utf8').digest('hex');
   const rootInstructions = [];
   for (const file of ['AGENTS.md', 'MEMORY.md']) {
     const content = await fs.readFile(path.join(repoRoot, file), 'utf8');
@@ -79,6 +87,7 @@ async function loadMandatorySkillBundle() {
   }
   return {
     policyId: 'LEEWAY.MANDATORY.SKILL.BOOTSTRAP.V1',
+    policySha256,
     rootInstructions,
     skills,
     requiredStandardsRead: [
