@@ -22,7 +22,7 @@ test("missing bearer or missing endpoint fails closed without network access", a
   assert.equal(calls, 0);
 });
 
-test("introspection endpoint must be exact HTTPS resource path", async () => {
+test("principal-verification endpoint must be exact HTTPS resource path", async () => {
   let calls = 0;
   const fetchImpl = async () => { calls += 1; return new Response(JSON.stringify(principal)); };
   for (const value of [
