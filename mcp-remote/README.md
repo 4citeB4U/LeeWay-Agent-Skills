@@ -26,10 +26,10 @@ npm run build
 
 ## Run locally
 
-Create a strong temporary token in your shell/secret manager. Do not commit it.
+Configure the canonical Runtime Fabric principal-introspection URL. The caller must present a Zitadel access token accepted by Runtime Fabric and explicitly scoped with `agent.skills.read`.
 
 ```powershell
-$env:LEEWAY_MCP_BEARER_TOKEN = '<secret-from-your-secret-store>'
+$env:LEEWAY_RUNTIME_AUTH_INTROSPECTION_URL = 'https://YOUR-LEEWAY-RUNTIME-HOST/oauth/token-introspection'
 $env:LEEWAY_MCP_HOST = '127.0.0.1'
 $env:LEEWAY_MCP_PORT = '8788'
 npm start
@@ -54,15 +54,15 @@ Gemini requires a remotely reachable Streamable HTTP endpoint, so localhost is o
 Recommended environment variables:
 
 ```text
-LEEWAY_MCP_BEARER_TOKEN=<long-random-secret>
+LEEWAY_RUNTIME_AUTH_INTROSPECTION_URL=https://YOUR-LEEWAY-RUNTIME-HOST/oauth/token-introspection
 LEEWAY_MCP_ALLOWED_HOSTS=mcp.example.com
 LEEWAY_MCP_HOST=0.0.0.0
 LEEWAY_MCP_PORT=8788
 ```
 
-`LEEWAY_MCP_PUBLIC_READONLY=true` disables bearer authentication. It is available for intentionally public read-only deployments, but bearer auth is the preferred default.
+The remote MCP does not accept static bearer secrets or anonymous public-readonly mode. Every `/mcp` request is checked by the existing Runtime Fabric Zitadel verifier through the configured HTTPS introspection endpoint. Runtime Fabric returns only the verified issuer, subject, client ID, and `agent.skills.read` scope; the raw token is never returned. The remote MCP binds bootstrap state to the verified principal plus the caller's session ID. Missing, invalid, expired, unscoped, oversized, or unreachable introspection responses fail closed.
 
-Put TLS/reverse proxy/auth logging in front of the Node process for an Internet-facing deployment.
+The Runtime Fabric deployment must expose `POST /oauth/token-introspection` and use the same canonical `LEEWAY_MCP_AUTH_ISSUER` and `LEEWAY_MCP_AUDIENCE` bindings as its existing MCP verifier. The access token must be issued for the Runtime Fabric MCP resource and carry `agent.skills.read`. Do not use a device-local Runtime endpoint or a public unauthenticated fallback.
 
 ## Gemini Interactions API
 
@@ -81,7 +81,7 @@ Example conceptual tool declaration:
 }
 ```
 
-Do not place the token in GitHub. Inject it from your deployment/agent secret store.
+Do not place access tokens in GitHub, source files, or long-lived connector configuration. Use the client's supported OAuth token acquisition/refresh mechanism.
 
 ## Google AI Studio agent
 
