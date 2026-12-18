@@ -70,3 +70,35 @@ Never invent missing ranges or Q69 results.
 For Agent Lee Creator-facing speech, use only `agent-lee-voice-one`. Do not substitute Windows System.Speech, browser default SpeechSynthesis, Chatterbox shared profiles or unrelated voices. If Voice One cannot execute, report `VOICE_UNAVAILABLE`.
 
 ChatGPT-native Read Aloud/voice is owned by the ChatGPT client. When the user chooses that surface, do not replace it with a LeeWay fallback voice.
+
+## Unified Agent Skills integration — additive continuation
+
+This existing canonical skill is also the Agent Skills entrypoint for the shared LeeWay Agent Skills + Voice Fabric + Vision capability ecosystem. Voice Fabric remains the implementation authority; Agent Skills provides discovery, routing guidance and composition. Do not copy the voice engine or voice registry into this repository.
+
+### Canonical browser SDK contract
+
+The existing `LeeWayVoiceClient` in `4citeB4U/LeeWay-Voice-Fabric` exposes:
+- `connect()` and `destroy()`;
+- `listVoices()`, `getVoice(voicePackageId)`, `selectVoice(voicePackageId)`;
+- `prepare(provider)`, `configure(options)`;
+- `speak(text, options)`, `streamStart(streamId)`, `streamChunk(streamId, text)`, `streamEnd(streamId)`, `stop()`;
+- `status()`, `metrics()`, `probeDevice()`, `diagnostics(options)`, and `selfTest(options)`.
+
+Use the published SDK and same-origin bridge with its origin check, per-client token, and correlated request IDs. Do not create a second iframe/message protocol or expose bridge tokens to page content.
+
+### Unified multimodal ownership
+
+- Agent Skills owns the portable discovery and skill contract.
+- Voice Fabric owns voice identity, catalog, provider routing, synthesis, streaming, and interruption.
+- Vision owns visual/sensory interpretation and its connector.
+- Device Bridge owns device identity, per-device admission, native capability grants, MCP transport, and receipts.
+- Runtime Fabric remains the existing governed authorization and execution path.
+- Edge RTC owns its existing live session transport contract.
+
+### Current MCP boundary
+
+The inspected Agent Skills MCP source registers visual, communications, game-development, and Device Bridge tool groups. It does not currently register a dedicated Voice Fabric MCP tool group. Therefore use the canonical Voice Fabric browser SDK where the authorized web application supports it; do not invent MCP voice tool names or HTTP routes. A future MCP adapter requires a reviewed mapping to the canonical Voice Fabric API, an approved credential-provider interface, explicit interruption semantics, and negative authorization tests before publication.
+
+### Online-first qualification boundary
+
+Online source and CI work does not require a physical device. The public Voice Fabric bridge and SDK may be inspected and tested online, but repository presence, successful bridge connection, provider preparation, a route status, or a browser page do not prove audible speech, live dictation, always-on listening, or full-duplex Agent Lee operation. Distinguish each state and report unobserved stages as NOT_EXECUTED or NOT_VERIFIED. Do not initiate native-host installation, device pairing, or physical-device tests during the current online-only development phase.

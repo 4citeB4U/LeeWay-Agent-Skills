@@ -37,6 +37,10 @@ try {
     'leeway-veritas',
     'leeway-learning-ledger',
     'leeway_compose_skills',
+    'leeway-vision',
+    'leeway-voice-fabric',
+    'leeway-device-bridge',
+    'leeway-browser-extension',
     'game_run_build'
   ]) assert.ok(names.includes(name), 'MCP discovery missing '+name);
 
@@ -47,6 +51,19 @@ try {
   assert.notEqual(skill.isError, true, 'Existing skill must remain discoverable');
   assert.match(textOf(skill), /SKILL DOCUMENTATION:/);
   assert.match(textOf(skill), /Do not claim execution, rendering, deployment, validation, or PASS unless it actually occurred/);
+
+  for (const [name, requiredText] of [
+    ['leeway-device-bridge', /LEEWAY_DEVICE_MCP_GATEWAY_URL/],
+    ['leeway-browser-extension', /org\\.leeway\\.device_bridge/]
+  ]) {
+    const capability = await client.callTool({
+      name,
+      arguments: { instruction: 'Return the canonical skill instructions for SH-01 source contract verification.' }
+    });
+    assert.notEqual(capability.isError, true, name + ' must be readable');
+    assert.match(textOf(capability), /SKILL DOCUMENTATION:/);
+    assert.match(textOf(capability), requiredText, name + ' must expose its owning integration boundary');
+  }
 
   const missing = await client.callTool({
     name: 'sh01-unregistered-nonexistent-tool',
@@ -79,6 +96,8 @@ try {
     state: 'SOURCE_PROTOCOL_VERIFIED',
     transport: 'LOCAL_STDIO_REAL_MCP',
     discoveredToolCount: names.length,
+    visionSkillDiscovered: names.includes('leeway-vision'),
+    voiceFabricSkillDiscovered: names.includes('leeway-voice-fabric'),
     coreSkillRead: 'REFERENCE_ONLY',
     unsupportedTool: 'BLOCKED',
     unconfiguredNativeAction: 'BLOCKED_ADAPTER_UNCONFIGURED',

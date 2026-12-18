@@ -58,6 +58,8 @@ On every user message, `leeway-message-ingress-authority` checks whether that re
 **Check every message. Reload only when necessary.**
 
 ## Always-on core
+
+Mandatory foundational contracts for every compatible LeeWay client: `moe-skill-master` and `spatial-gpu-math-master`. Load both at bootstrap after canonical authority validation; revalidate on ingress when stale. MoE routing evaluates every mission through the existing Universal Capability Kernel and Skill Orchestrator. Spatial/GPU mathematics is conditionally executed when relevant. Select one or multiple focal skills with explicit dependencies, bounded parallelism and resource budgets. Agent Lee, Machine Consciousness and Model Hub clients must demonstrate actual source loading and routing behavior; missing foundation blocks governed skill dispatch, not unrelated authorized diagnosis. Neither skill grants execution authority or replaces Formula, Runtime, Parallel Workplane, independent Veritas or Receipt Authority.
 1. `leeway-bootstrap-authority`
 2. `leeway-continuity-authority`
 3. `leeway-message-ingress-authority`
@@ -417,3 +419,18 @@ Engineering cycle: Investigate → Diagnose → Plan → Implement → Test → 
 ## Final boundary — effective canonical law and operation handoff
 
 **Approved authority:** [LeeWay Standards main merge 2e5e98bdc49cfe0bf180de394db054eaf2f8e3d3](https://github.com/4citeB4U/LeeWay-Standards/commit/2e5e98bdc49cfe0bf180de394db054eaf2f8e3d3). References above to Standards PR #71 as pending are historical and superseded by the merged law. On exit, the worker must record original mission/work/correlation, applicable law revision, real identity/grants, commands/measurements/evidence FOR and AGAINST, decisions/corrections, practice/learning eligibility, independent verification status, and the accepting next owner or bounded blocker. Successful source review is **not** Runtime or production admission.
+
+
+## Browser and device capability routing — mandatory
+
+For browser-facing work, load `skills/leeway-browser-extension/SKILL.md` and the canonical `skills/leeway-device-bridge/SKILL.md` together when the task crosses the browser/native boundary. For native device pairing, passports, grants, files, screen observation or UI control, use the Device Bridge skill as the focal contract. For browser tab navigation, visible-page observation, bookmarks, selected text and browser-session leases, use the Browser Extension skill as the focal contract.
+
+Preserve the owning-repository boundary:
+- Browser Extension implementation: `4citeB4U/LeeWay-Device-Bridge-Extension`.
+- Device identity, pairing, grants, relay and native operations: `4citeB4U/LEEWAY-DEVICE-BRIDGE`.
+- Portable discovery/composition: this Agent Skills repository.
+- Governed admission/execution: existing Runtime Fabric and LeeWay authorities.
+
+Do not conflate the Browser Extension native messaging JSON-RPC endpoint with the Agent Skills Device MCP HTTP `/tools/{route}` gateway. The Agent Skills source currently defines seven device tool identities, while the inspected Device Bridge gateway implements only `device.list` and `device.capabilities`; the other five remain NOT_QUALIFIED until their owning adapters, admission and evidence are implemented. Read `docs/architecture/BROWSER-DEVICE-SKILLS-INTEGRATION.md` before modifying either interface.
+
+A toolbar click, extension install, native-host hello, browser lease, tool listing or HTTP health response is not device execution or durable custody. Require authenticated subject/tenant/device/session binding, explicit capability scope, owner revocation, route-specific adapter evidence and downstream governance. During online-only development, work in GitHub and CI; do not install or pair physical devices.
