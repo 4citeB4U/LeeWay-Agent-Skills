@@ -273,7 +273,6 @@ function buildServer(): McpServer {
     },
     async ({ query, limit }) => {
       if (!getBootstrapState()?.complete) return bootstrapRequiredResult();
-      if (!getBootstrapState()?.complete) return bootstrapRequiredResult();
       const skills = await loadSkills();
       const q = (query || '').trim().toLowerCase();
       const filtered = q
@@ -313,6 +312,7 @@ function buildServer(): McpServer {
       }),
     },
     async ({ query, limit }) => {
+      if (!getBootstrapState()?.complete) return bootstrapRequiredResult();
       const q = query.toLowerCase();
       const skills = await loadSkills();
       const matches = skills
