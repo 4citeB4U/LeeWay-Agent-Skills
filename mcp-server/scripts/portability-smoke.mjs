@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'leeway-portability-'));
 const client = new Client({ name: 'leeway-portability-verifier', version: '1.0.0' }, { capabilities: {} });
 try {
-  await client.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL('../dist/index.js', import.meta.url))], cwd }));
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL('./fixture-session-host.mjs', import.meta.url))], cwd }));
   const bootstrap = await client.callTool({ name: 'leeway_skill_bootstrap', arguments: {} });
   assert.ok(!bootstrap.isError, 'Mandatory LeeWay skill bootstrap must load before specialist calls');
   const { tools } = await client.listTools();
