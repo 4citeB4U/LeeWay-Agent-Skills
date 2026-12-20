@@ -62,6 +62,9 @@ jobs:
       - name: Build authenticated read-only remote MCP
         working-directory: mcp-remote
         run: npm run build
+      - name: Remote MCP Runtime principal authentication regressions
+        working-directory: mcp-remote
+        run: npm test
       - name: Existing bounded MCP regression tests
         working-directory: mcp-server
         run: npm test
