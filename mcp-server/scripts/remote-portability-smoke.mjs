@@ -70,7 +70,8 @@ try {
   assert.ok(!bootstrap.isError, 'Remote MCP must deliver mandatory bootstrap before specialist tools');
   const bootstrapData = JSON.parse(bootstrap.content[0].text);
   assert.equal(bootstrapData.state, 'BOOTSTRAP_LOADED');
-  assert.equal(bootstrapData.loadedSkillIds.length, 9);
+  assert.equal(bootstrapData.loadedSkillIds.length, 10);
+  assert.ok(bootstrapData.loadedSkillIds.includes('recursive-self-improvement'));
   const toolList = await client.listTools();
   assert.ok(toolList.tools.some(tool => tool.name === 'leeway_plan_skill_matrix'), 'Remote MCP must expose the plan-only skill-matrix tool');
   const matrix = await client.callTool({ name: 'leeway_plan_skill_matrix', arguments: { scenarioId: 'production-web-application', maxSkillsPerWave: 8 } });

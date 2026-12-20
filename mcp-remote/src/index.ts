@@ -40,6 +40,7 @@ const mandatorySkillIds = [
   'leeway-human-conversation',
   'leeway-og-expressive-identity',
   'leeway-skill-orchestrator',
+  'recursive-self-improvement',
 ];
 const bootstrapContext = new AsyncLocalStorage<{ key: string }>();
 const bootstrapSessions = new Map<string, { complete: boolean; expiresAt: number }>();
