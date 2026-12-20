@@ -2,6 +2,19 @@
   "engine": "learning-skill-engine",
   "version": "1.0.0",
   "authority": "Creator/Human Authority > LeeWay Standards",
+  "_leeway_header": {
+    "region": "LEEWAY.AGENT_SKILLS.LEARNING_SKILL_ENGINE.CONTRACT",
+    "tag": "CONTRACT.LEARNING_SKILL_ENGINE.V1",
+    "five_wh": {
+      "what": "Define evidence and governance gates for constructing, evaluating, and promoting skill candidates.",
+      "why": "Prevent unverified learning from changing active skills or protected LeeWay governance.",
+      "who": "Creator/Human Authority; LeeWay Agent Skills maintainers.",
+      "where": "skills/learning-skill-engine/references/engine-contract.json",
+      "when": "2026-12-18",
+      "how": "Bind candidates to immutable parents and require tests, held-out transfer, independent Veritas, canonical receipts, and operator approval."
+    },
+    "authority": "LeeWay Standards; Receipt Authority; Veritas."
+  },
   "ledger_target": "LeeWay-Learning-Ledger",
   "candidate_policy": {
     "immutable_parent": true,
