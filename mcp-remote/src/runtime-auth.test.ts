@@ -1,3 +1,16 @@
+/*
+LEEWAY HEADER — DO NOT REMOVE
+REGION: LEEWAY.AGENT_SKILLS.MCP.RUNTIME_AUTH_TESTS
+TAG: TEST.REMOTE_MCP.RUNTIME_PRINCIPAL_AUTH.V1
+5WH:
+WHAT = Verify Runtime-backed principal authentication for the standalone Agent Skills MCP.
+WHY = Ensure only verified principals with agent.skills.read access reach skill tools.
+WHO = LeeWay Agent Skills maintainers and CI.
+WHERE = mcp-remote/src/runtime-auth.test.ts
+WHEN = 2026-12-18
+HOW = Exercise fail-closed endpoint validation, token forwarding, principal minimization, expiry, scope, and test-only loopback behavior.
+*/
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { resolveRuntimePrincipal } from "./runtime-auth.js";
