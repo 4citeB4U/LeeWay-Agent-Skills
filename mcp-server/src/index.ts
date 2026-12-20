@@ -42,6 +42,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import fs from "fs/promises";
 import { createHash } from "node:crypto";
+import type { SessionClient, SkillManifest } from "./skill-session-client.js";
 import { composeSkillCandidate } from "../../sdk/skill-composition.js";
 import path from "path";
 import { fileURLToPath, pathToFileURL } from "url";
@@ -202,8 +203,11 @@ export class LeewaySkillsMCPServer {
   private skillsRoot: string;
   private bootstrapComplete = false;
   private bootstrapBundle = "";
+  private bootstrapValidUntil = 0;
+  private readonly sessionClient?: SessionClient;
 
-  constructor() {
+  constructor({ sessionClient }: { sessionClient?: SessionClient } = {}) {
+    this.sessionClient = sessionClient;
     this.registryPath = path.resolve(__dirname, "../../scripts/skills-registry.json");
     this.skillsRoot = path.resolve(__dirname, "../../skills");
 
@@ -312,23 +316,28 @@ export class LeewaySkillsMCPServer {
     );
   }
 
-  private async loadMandatoryBootstrap(): Promise<string> {
+  private async loadMandatoryBootstrap(): Promise<{ bundle: string; manifest: SkillManifest }> {
     const root = path.resolve(__dirname, "../..");
-    const policyText = await fs.readFile(path.join(root, "config/mandatory-skill-bootstrap.v1.json"), "utf-8");
-    const policy = JSON.parse(policyText) as { policy_id?: string; mandatory_skill_ids?: unknown };
+    const policyBytes = await fs.readFile(path.join(root, "config/mandatory-skill-bootstrap.v1.json"));
+    const policyText = policyBytes.toString("utf-8");
+    const policy = JSON.parse(policyText) as { policy_id?: string; schema_version?: string; mandatory_skill_ids?: unknown };
     if (policy.policy_id !== "LEEWAY.MANDATORY.SKILL.BOOTSTRAP.V1" ||
         !Array.isArray(policy.mandatory_skill_ids) ||
         !policy.mandatory_skill_ids.every((id: unknown) => typeof id === "string" && /^[a-z0-9-]+$/.test(id))) {
       throw new Error("LEEWAY_SKILL_POLICY_MANIFEST_INVALID");
     }
     const requiredSkills = policy.mandatory_skill_ids as string[];
-    const policySha256 = createHash("sha256").update(policyText, "utf-8").digest("hex");
+    if (typeof policy.schema_version !== "string" || !policy.schema_version) throw new Error("LEEWAY_SKILL_POLICY_VERSION_MISSING");
+    const policySha256 = createHash("sha256").update(policyBytes).digest("hex");
+    let memorySha256 = "";
     const sections: string[] = [
       `## MANDATORY SKILL POLICY MANIFEST SHA-256\n\n${policySha256}`,
     ];
     for (const file of ["AGENTS.md", "MEMORY.md"]) {
       const fullPath = path.join(root, file);
-      sections.push(`## ROOT ${file}\n\n${await fs.readFile(fullPath, "utf-8")}`);
+      const bytes = await fs.readFile(fullPath);
+      if (file === "MEMORY.md") memorySha256 = createHash("sha256").update(bytes).digest("hex");
+      sections.push(`## ROOT ${file}\n\n${bytes.toString("utf-8")}`);
     }
     for (const skillId of requiredSkills) {
       const fullPath = path.join(this.skillsRoot, skillId, "SKILL.md");
@@ -343,7 +352,7 @@ export class LeewaySkillsMCPServer {
       "https://github.com/4citeB4U/Receipt-Authority/blob/main/README.md",
       "A returned link is not proof of source read. The client must report actual source-read state.",
     ].join("\n"));
-    return [
+    const bundle = [
       "LEEWAY_SKILL_BOOTSTRAP = DELIVERED",
       "POLICY = LEEWAY.MANDATORY.SKILL.BOOTSTRAP.V1",
       "MANDATORY CORE IS NON-REMOVABLE FOR THIS LEEWAY SESSION.",
@@ -351,6 +360,8 @@ export class LeewaySkillsMCPServer {
       "This bootstrap does not grant tool, device, repository, or production authorization.",
       ...sections,
     ].join("\n\n");
+    return { bundle, manifest: { memorySha256, policyId: policy.policy_id!,
+      policyVersion: policy.schema_version, policySha256 } };
   }
 
   private setupHandlers(): void {
@@ -409,7 +420,15 @@ export class LeewaySkillsMCPServer {
       const toolName = request.params.name;
       if (toolName === "leeway_skill_bootstrap") {
         try {
-          this.bootstrapBundle = await this.loadMandatoryBootstrap();
+          this.bootstrapComplete = false;
+          this.bootstrapValidUntil = 0;
+          this.bootstrapBundle = "";
+          const loaded = await this.loadMandatoryBootstrap();
+          if (!this.sessionClient) throw new Error("SKILL_SESSION_RECEIPT_PROVIDER_UNBOUND");
+          const receipt = await this.sessionClient(loaded.manifest);
+          if (!Number.isSafeInteger(receipt.validUntil) || receipt.validUntil <= Date.now()) throw new Error("SKILL_SESSION_RECEIPT_EXPIRED");
+          this.bootstrapBundle = loaded.bundle + "\n\nSKILL_SESSION_RECEIPT_ID = " + receipt.receiptId + "\nSKILL_SESSION_RECEIPT_SHA256 = " + receipt.receiptHash;
+          this.bootstrapValidUntil = receipt.validUntil;
           this.bootstrapComplete = true;
           return {
             content: [{ type: "text" as const, text: this.bootstrapBundle }],
@@ -427,7 +446,9 @@ export class LeewaySkillsMCPServer {
         }
       }
 
-      if (!this.bootstrapComplete) {
+      if (!this.bootstrapComplete || Date.now() >= this.bootstrapValidUntil) {
+        this.bootstrapComplete = false;
+        this.bootstrapBundle = "";
         return {
           content: [{
             type: "text" as const,
@@ -665,8 +686,8 @@ Provide structured, actionable output that can be directly used.
   }
 }
 
-export async function startLeewaySkillsMCPServer(): Promise<LeewaySkillsMCPServer> {
-  const server = new LeewaySkillsMCPServer();
+export async function startLeewaySkillsMCPServer(options: { sessionClient?: SessionClient } = {}): Promise<LeewaySkillsMCPServer> {
+  const server = new LeewaySkillsMCPServer(options);
   await server.start();
   return server;
 }

@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 /*
 LEEWAY HEADER — DO NOT REMOVE
 REGION: LEEWAY.SKILLS.MCP.COMPOSITION.TEST
@@ -16,7 +17,7 @@ const requestId='composition-parity-001';
 const skillIds=['leeway-skill-orchestrator','leeway-universal-capability-kernel'];
 const expected=await composeSkillCandidate({skillsRoot:root,requestId,skillIds});
 const client=new Client({name:'leeway-composition-parity',version:'1.0.0'});
-const transport=new StdioClientTransport({command:process.execPath,args:['dist/index.js']});
+const transport=new StdioClientTransport({command:process.execPath,args:[fileURLToPath(new URL('./fixture-session-host.mjs', import.meta.url))]});
 try{
  await client.connect(transport);
  const bootstrap=await client.callTool({name:'leeway_skill_bootstrap',arguments:{}});

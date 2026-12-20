@@ -23,7 +23,7 @@ const client = new Client(
 );
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: [fileURLToPath(new URL('../dist/index.js', import.meta.url))]
+  args: [fileURLToPath(new URL('./fixture-session-host.mjs', import.meta.url))]
 });
 const textOf = result => result.content?.find(item => item.type === 'text')?.text || '';
 

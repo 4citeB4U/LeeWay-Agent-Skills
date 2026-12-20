@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 /*
 LEEWAY HEADER — DO NOT REMOVE
 REGION: LEEWAY.AGENT_SKILLS.MCP.PROTOCOL_TEST
@@ -30,7 +31,7 @@ const client = new Client(
 );
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: ["dist/index.js"],
+  args: [fileURLToPath(new URL("./fixture-session-host.mjs", import.meta.url))],
 });
 
 try {
