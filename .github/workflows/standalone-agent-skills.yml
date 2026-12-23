@@ -1,0 +1,61 @@
+name: Standalone Agent Skills Qualification
+
+on:
+  push:
+    branches:
+      - feat/standalone-agent-skills-mcp
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    defaults:
+      run:
+        working-directory: mcp-remote
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mcp-remote/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Dependency security
+        run: npm audit --audit-level=moderate
+
+      - name: Compile standalone and legacy servers
+        run: npm run build
+
+      - name: Standalone syntax
+        run: node --check dist/standalone.js
+
+      - name: Legacy server syntax
+        run: node --check dist/index.js
+
+      - name: Locate OpenSSL on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $gitRoot = Split-Path (Split-Path (Get-Command git).Source)
+          $openssl = Join-Path $gitRoot 'usr/bin/openssl.exe'
+          if (Test-Path $openssl) {
+            Split-Path $openssl | Out-File -FilePath $env:GITHUB_PATH -Append
+          }
+
+      - name: Functional authorization and catalog tests
+        run: node --test --test-reporter=spec test/standalone.test.mjs

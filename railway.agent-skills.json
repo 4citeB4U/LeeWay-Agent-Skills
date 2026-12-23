@@ -1,0 +1,12 @@
+{
+  "deploy": {
+    "restartPolicyType": "ON_FAILURE",
+    "healthcheckPath": "/health",
+    "startCommand": "node mcp-remote/dist/standalone.js",
+    "healthcheckTimeout": 120
+  },
+  "build": {
+    "buildCommand": "npm --prefix mcp-remote ci && npm --prefix mcp-remote run build",
+    "builder": "RAILPACK"
+  }
+}
