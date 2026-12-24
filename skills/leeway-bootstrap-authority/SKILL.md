@@ -85,3 +85,16 @@ If Formula evaluator access is unavailable: preserve `UNEXPOSED` or `BLOCKED` as
 `Bootstrap → Continuity → Message Ingress → Context/Phi-C64 → Formula/Phi-D → Universal Capability Kernel → Tool Gateway when available → task capability weave → focal execution → Veritas → receipt → Conversation Vault when available → LeeWay delivery`
 
 Bootstrap proves the governing package is present. It does not prove the Formula executed, a task runtime executed, or Veritas passed.
+
+## Proposed amendment — pre-receipt bootstrap lane
+
+**Proposal only:** this text has no effect unless approved and merged through the applicable LeeWay Standards and repository-owner process.
+
+When no current-session receipt exists, use only an authenticated host bootstrap principal that is bound to the current Codex/runtime session. Its bounded sequence is:
+
+1. Resolve the active root from actual host/session configuration.
+2. Read and verify the active-root MEMORY.md and applicable AGENTS.md against approved canonical revisions.
+3. Call the already deployed and owner-qualified Runtime Fabric admission interface through its authenticated host binding.
+4. Require Receipt Authority to read back the original receipt for that same session and authority revision.
+
+A provider declaration, draft PR, tool catalog entry, skill invocation, or unverified callback is not an admission provider. If the Runtime admission provider or Receipt Authority readback transport is absent, stop the sequence with MEMORY_AUTHORITY = BLOCKED; do not manufacture a receipt or execute the governed task. Provider development or repair requires a separate explicit Creator authorization, the owning repository source-owner grant, tests, independent qualification, and a separately authorized staging target. This lane itself does not grant those permissions or production authority.

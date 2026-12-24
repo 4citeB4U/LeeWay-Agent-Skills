@@ -92,3 +92,20 @@ At startup and before consequential work, the runtime must expose:
 ## Fail-closed rule
 
 If this contract is missing, altered, loaded from an unapproved root, or cannot be tied to the current receipt, the runtime may perform bounded diagnosis only. It must not claim uniform LeeWay memory, onboarding, speech identity, production execution, Veritas acceptance, or completion.
+
+## Proposed amendment — pre-receipt bootstrap boundary
+
+**Proposal only:** this text has no effect unless approved and merged through the applicable LeeWay Standards and repository-owner process.
+
+If adopted, a pre-receipt bootstrap principal is limited to establishing the evidence needed to issue the first current-session receipt. It must be bound by the authorized host to the current runtime/session identity; a caller-supplied session ID, environment variable, or model statement is not identity proof.
+
+The only permitted operations before receipt admission are:
+
+1. Resolve the active root from authenticated host/session configuration.
+2. Read the active-root MEMORY.md and applicable AGENTS.md, and compare their bytes with approved canonical source revisions.
+3. Invoke the already deployed, owner-qualified Runtime Fabric admission interface using its authenticated host binding.
+4. Obtain the original LEEWAY_SKILL_SESSION_RECEIPT and independently read back that same receipt from the original Receipt Authority provider.
+
+The returned receipt must bind the actual runtime/session identity, canonical authority revision and contract hash, requested scope, and original provider/readback references. Admission, provider status, and receipt readback must be reported as separate evidence states.
+
+If any host binding, provider, authorization, or readback is unavailable, return MEMORY_AUTHORITY = BLOCKED; do not issue or substitute a receipt, retry an unchanged failed provider operation, or perform governed task execution. This bootstrap boundary grants no general filesystem write, repository mutation, service configuration, deployment, skill execution, Runtime job, Veritas, or production authority. Development or repair of a missing provider requires a separate explicit Creator authorization, original source-owner grant, bounded branch, tests, and separately authorized staging target; it is outside this bootstrap exception.
