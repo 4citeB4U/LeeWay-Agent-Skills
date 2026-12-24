@@ -88,13 +88,27 @@ Bootstrap proves the governing package is present. It does not prove the Formula
 
 ## Proposed amendment — pre-receipt bootstrap lane
 
-**Proposal only:** this text has no effect unless approved and merged through the applicable LeeWay Standards and repository-owner process.
+**Proposal only:** this text is not active law. It takes effect only after Creator approval, original source-owner review, and completion of the applicable protected change controls.
 
-When no current-session receipt exists, use only an authenticated host bootstrap principal that is bound to the current Codex/runtime session. Its bounded sequence is:
+### Bounded sequence
 
-1. Resolve the active root from actual host/session configuration.
-2. Read and verify the active-root MEMORY.md and applicable AGENTS.md against approved canonical revisions.
-3. Call the already deployed and owner-qualified Runtime Fabric admission interface through its authenticated host binding.
-4. Require Receipt Authority to read back the original receipt for that same session and authority revision.
+When there is no current-session receipt, allow only an authenticated host bootstrap principal whose identity is bound to the actual Codex/runtime session and verified against existing Runtime Fabric and Receipt Authority authorities. Do not create credentials, issuers, audiences, keys, trust roots, or substituted identities.
 
-A provider declaration, draft PR, tool catalog entry, skill invocation, or unverified callback is not an admission provider. If the Runtime admission provider or Receipt Authority readback transport is absent, stop the sequence with MEMORY_AUTHORITY = BLOCKED; do not manufacture a receipt or execute the governed task. Provider development or repair requires a separate explicit Creator authorization, the owning repository source-owner grant, tests, independent qualification, and a separately authorized staging target. This lane itself does not grant those permissions or production authority.
+1. Resolve the active root from authenticated host/session configuration.
+2. Read and hash the active-root MEMORY.md and applicable AGENTS.md; verify exact content against approved canonical revisions.
+3. Verify the bootstrap identity and current-session binding against existing authorities.
+4. Invoke the deployed, owner-qualified Runtime Fabric session-admission interface through its authenticated host binding.
+5. Require original Receipt Authority admission and authenticated readback of the same receipt, bound to this runtime/session, the verified canonical source revision/hash, and the requested scope.
+6. Permit narrowly scoped Runtime admission-interface development qualification only with explicit Creator approval and original Runtime source-owner authorization, on an isolated branch and authorized test harness. This does not authorize protected merges, deployment, production access, or using unqualified source as a live provider.
+
+### Expiration, threat controls, and prohibitions
+
+The pre-receipt privilege must have a bounded lifetime supplied by the existing issuing authority; without that bound it is inactive. It expires immediately upon successful original receipt verification, denial, timeout, or revocation. No caller extension is permitted. Subsequent work must rely on the verified receipt and its ordinary scope.
+
+Reject host/session spoofing, cross-session replay, stale or modified active-root files, receipt substitution, overbroad tool requests, missing providers, and unauthenticated readback. Use existing registered authorities only. If any binding or provider is missing or fails, keep MEMORY_AUTHORITY = BLOCKED and stop dependent execution.
+
+Do not use this principal for ordinary workload execution, broader tool permissions, production access, independent Veritas self-certification, credential creation, new trust roots, or substituted receipts. A draft PR, test fixture, tool listing, or health response is not provider or receipt evidence.
+
+### Rollback
+
+Until adoption, this proposal changes no runtime behavior; close the draft and restore the base revision using normal repository controls if rejected, preserving review history. Any future activation must be rolled back through the original owners' protected process, including disabling the existing bootstrap grant and reverting the implementation while preserving original receipts and audit evidence. This proposal authorizes no deployment or production change.

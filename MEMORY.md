@@ -95,17 +95,39 @@ If this contract is missing, altered, loaded from an unapproved root, or cannot 
 
 ## Proposed amendment — pre-receipt bootstrap boundary
 
-**Proposal only:** this text has no effect unless approved and merged through the applicable LeeWay Standards and repository-owner process.
+**Proposal only:** this text is not active law. It takes effect only after Creator approval, original source-owner review, and completion of the applicable protected change controls.
 
-If adopted, a pre-receipt bootstrap principal is limited to establishing the evidence needed to issue the first current-session receipt. It must be bound by the authorized host to the current runtime/session identity; a caller-supplied session ID, environment variable, or model statement is not identity proof.
+### Purpose and authority
 
-The only permitted operations before receipt admission are:
+Establish a non-circular, time-bounded bootstrap principal for the first current-session receipt. The principal must be authenticated by the existing Codex host/session binding and verified against existing Runtime Fabric and Receipt Authority identity/configuration. Use only already registered issuers, audiences, client registrations, keys, and trust relationships. This proposal creates no credential, trust root, identity, or authority.
 
-1. Resolve the active root from authenticated host/session configuration.
-2. Read the active-root MEMORY.md and applicable AGENTS.md, and compare their bytes with approved canonical source revisions.
-3. Invoke the already deployed, owner-qualified Runtime Fabric admission interface using its authenticated host binding.
-4. Obtain the original LEEWAY_SKILL_SESSION_RECEIPT and independently read back that same receipt from the original Receipt Authority provider.
+### Permitted pre-receipt operations
 
-The returned receipt must bind the actual runtime/session identity, canonical authority revision and contract hash, requested scope, and original provider/readback references. Admission, provider status, and receipt readback must be reported as separate evidence states.
+1. Resolve the active root through authenticated host/session configuration.
+2. Read the active-root MEMORY.md and applicable AGENTS.md; compare their exact bytes and hashes with approved canonical revisions.
+3. Verify the bootstrap principal and current runtime/session binding against existing authorities. Bind the operation to that session and the verified canonical source revision.
+4. Invoke the deployed, owner-qualified Runtime Fabric session-admission interface through its authenticated host binding.
+5. Require original Receipt Authority admission and authenticated readback of the same original receipt, bound to the current session, canonical authority revision/hash, requested scope, and provider reference.
+6. Permit narrowly scoped development qualification of the Runtime admission interface only under explicit Creator approval and original Runtime source-owner authorization. Qualification is limited to an isolated branch and authorized test harness. It grants no protected merge, deployment, production access, or independent provider operation. A live admission must use an already owner-qualified provider.
 
-If any host binding, provider, authorization, or readback is unavailable, return MEMORY_AUTHORITY = BLOCKED; do not issue or substitute a receipt, retry an unchanged failed provider operation, or perform governed task execution. This bootstrap boundary grants no general filesystem write, repository mutation, service configuration, deployment, skill execution, Runtime job, Veritas, or production authority. Development or repair of a missing provider requires a separate explicit Creator authorization, original source-owner grant, bounded branch, tests, and separately authorized staging target; it is outside this bootstrap exception.
+### Expiration and fail-closed behavior
+
+Pre-receipt privilege has a bounded lifetime established by the existing authority that issues it; if no bounded lifetime is available, it is not active. It expires immediately on successful original receipt verification, denial, timeout, or revocation. Expiration cannot be extended by the caller. After successful receipt verification, all later operations must use the receipt's own scope and normal authorization path.
+
+If host binding, root verification, existing-authority identity verification, Runtime admission, Receipt Authority readback, or authorization is unavailable, set MEMORY_AUTHORITY = BLOCKED and stop dependent execution. Do not retry an unchanged failed operation, execute an ordinary workload, or substitute a receipt.
+
+### Prohibitions
+
+The bootstrap principal cannot execute ordinary workloads, obtain broader tool permissions, access production, self-certify independent Veritas, create credentials, create trust roots, or issue/read back substituted receipts. It cannot turn draft source, a test fixture, a tool catalog entry, or a health response into provider or receipt evidence.
+
+### Threat model and controls
+
+- **Host/session spoofing or confused deputy:** require the authenticated host binding and verify the principal against existing Runtime and Receipt Authority registrations; reject caller-supplied identity claims.
+- **Cross-session replay or receipt substitution:** bind admission and readback to the same current runtime/session and canonical authority revision; require Receipt Authority to return the original durable record.
+- **Root tampering or stale authority:** compare exact active-root bytes/hashes against the approved canonical revisions before admission; fail closed on mismatch.
+- **Privilege creep or stale bootstrap access:** allow only the enumerated operations, enforce the existing authority's bounded lifetime, and expire on success, denial, timeout, or revocation.
+- **Missing or compromised provider:** use only owner-qualified existing providers and registered trust; fail closed if authentication or original readback cannot be established. Do not create fallback keys or trust roots.
+
+### Rollback and evidence
+
+This draft branch has no operational effect. Before adoption, rollback is to close the proposal and restore the source to its base revision through normal repository controls; preserve the branch/PR history as review evidence. If a future adopted implementation is activated, rollback must use the original owners' protected process to disable the existing bootstrap grant and revert the contract/implementation, while preserving original receipts and audit evidence. No production changes are part of this proposal.
