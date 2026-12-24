@@ -88,27 +88,33 @@ Bootstrap proves the governing package is present. It does not prove the Formula
 
 ## Proposed amendment — pre-receipt bootstrap lane
 
-**Proposal only:** this text is not active law. It takes effect only after Creator approval, original source-owner review, and completion of the applicable protected change controls.
+**Proposal only:** this text is not active law. It takes effect only after Creator approval, original source-owner review, and completion of applicable protected change controls.
 
-### Bounded sequence
+### Sequence and identity
 
-When there is no current-session receipt, allow only an authenticated host bootstrap principal whose identity is bound to the actual Codex/runtime session and verified against existing Runtime Fabric and Receipt Authority authorities. Do not create credentials, issuers, audiences, keys, trust roots, or substituted identities.
+With no current-session receipt, only an authenticated bootstrap principal supplied by the existing host/session binding may perform the following bootstrap operations. Verify it against existing Runtime and Receipt Authority registrations. Do not create credentials, issuers, keys, or trust roots.
 
-1. Resolve the active root from authenticated host/session configuration.
-2. Read and hash the active-root MEMORY.md and applicable AGENTS.md; verify exact content against approved canonical revisions.
-3. Verify the bootstrap identity and current-session binding against existing authorities.
-4. Invoke the deployed, owner-qualified Runtime Fabric session-admission interface through its authenticated host binding.
-5. Require original Receipt Authority admission and authenticated readback of the same receipt, bound to this runtime/session, the verified canonical source revision/hash, and the requested scope.
-6. Permit narrowly scoped Runtime admission-interface development qualification only with explicit Creator approval and original Runtime source-owner authorization, on an isolated branch and authorized test harness. This does not authorize protected merges, deployment, production access, or using unqualified source as a live provider.
+1. Resolve the active root from actual authenticated host/session configuration and an implemented host adapter. Record the adapter identity; do not assume or silently fall back to a fixed local path.
+2. Read exact active-root MEMORY.md and AGENTS.md bytes. Compute SHA-256 over raw bytes without newline/encoding normalization. Record the canonical repository revision and Git blob identity separately; do not call a Git blob ID a SHA-256 digest. Mismatch or unreadability blocks admission.
+3. Verify issuer, subject, client ID, tenant/authorization, current host session, requested operation, and `agent.skills.read` scope against existing authorities.
+4. Use a fresh one-time authority-issued challenge/correlation value bound to the same session, principal, tenant, operation, canonical hashes, and expiry. The existing authority must atomically consume it, reject replay/conflict, and define exact retry behavior. The current Runtime PR #240 draft does not define this mechanism; it must be owner-qualified before admission can be considered operational.
+5. Call the deployed, owner-qualified Runtime admission provider. PR #240 proposes `leeway_skill_session_admit` only behind an injected trusted host binding; that draft seam is not a live provider.
+6. Require original tenant-scoped Receipt Authority admission and authenticated durable readback of the same record. Receipt Authority PR #15 is a learning-delivery ACK/read draft, not this session-receipt transport. Do not infer otherwise from a callback name or health response.
 
-### Expiration, threat controls, and prohibitions
+### Development qualification and authorization
 
-The pre-receipt privilege must have a bounded lifetime supplied by the existing issuing authority; without that bound it is inactive. It expires immediately upon successful original receipt verification, denial, timeout, or revocation. No caller extension is permitted. Subsequent work must rely on the verified receipt and its ordinary scope.
+Runtime admission-interface development qualification may occur only with explicit Creator approval and original Runtime source-owner authorization, on an isolated branch and authorized test harness. This is source/test scope only: no protected merge, deployment, production access, credential creation, or live admission through an unqualified provider. Runtime and Receipt Authority owners must approve their respective bindings and custody/readback contracts. If there is no existing authenticated engineering principal or owner-approved harness, do not proceed.
 
-Reject host/session spoofing, cross-session replay, stale or modified active-root files, receipt substitution, overbroad tool requests, missing providers, and unauthenticated readback. Use existing registered authorities only. If any binding or provider is missing or fails, keep MEMORY_AUTHORITY = BLOCKED and stop dependent execution.
+### Expiry and fail-closed behavior
 
-Do not use this principal for ordinary workload execution, broader tool permissions, production access, independent Veritas self-certification, credential creation, new trust roots, or substituted receipts. A draft PR, test fixture, tool listing, or health response is not provider or receipt evidence.
+Bound bootstrap lifetime to the shortest existing host grant, Runtime authorization expiry, and requested receipt validity. Check current authorization before admission and before accepting readback. Expire immediately on successful original receipt verification, denial, timeout, or revocation; the caller cannot extend it. If revocation state or in-flight status is unavailable, deny. If a receipt was durably written but not read back before denial, timeout, or revocation, do not activate the session or return it as valid; preserve the original record and a sanitized failure reference with Receipt Authority.
 
-### Rollback
+A missing or unqualified host binding, identity, canonical hash, challenge, Runtime provider, original Receipt Authority transport, durable custody, revocation state, or readback leaves MEMORY_AUTHORITY = BLOCKED. Do not execute the governed workload, retry a failed operation unchanged, or substitute a receipt.
 
-Until adoption, this proposal changes no runtime behavior; close the draft and restore the base revision using normal repository controls if rejected, preserving review history. Any future activation must be rolled back through the original owners' protected process, including disabling the existing bootstrap grant and reverting the implementation while preserving original receipts and audit evidence. This proposal authorizes no deployment or production change.
+### Evidence, tests, threat controls, and rollback
+
+Tests must cover positive authenticated host/session and scope binding, raw-byte digest verification, canonical mismatch, tenant/scope denial, stale/reused/cross-session/conflicting challenge rejection, expiry, revocation before and during admission/readback, provider failure, exact original readback equality, and immediate privilege expiry. Fixtures are source contract tests only; they are not production or receipt evidence.
+
+Keep private receipt payloads in original tenant-scoped Receipt Authority custody. GitHub may contain only sanitized status, non-sensitive hashes, and opaque references. Preserve evidence for successful and denied attempts without tokens or private payloads.
+
+Controls address host/session spoofing, confused-deputy use, root tampering, replay, cross-session substitution, excessive privilege, missing or compromised providers, and custody loss. Before adoption, rollback is to close this draft and restore the base revision through normal controls, preserving review history. Any future activation requires original-owner protected rollback, revocation of the existing grant, and preservation of original receipts. This proposal authorizes no deployment or production change.
