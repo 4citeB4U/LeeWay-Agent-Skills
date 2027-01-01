@@ -467,6 +467,7 @@ async function authenticate(req: IncomingMessage) {
     }
 
     const client = payload.azp || payload.client_id;
+    const scopeClaimPresent = Object.hasOwn(payload, 'scope');
     const scopes = typeof payload.scope === 'string'
       ? payload.scope.split(/\s+/)
       : [];
@@ -484,13 +485,23 @@ async function authenticate(req: IncomingMessage) {
       !Array.isArray(roleOrganizations) &&
       Object.hasOwn(roleOrganizations, organization);
 
+    // Zitadel JWT access tokens may omit the scope claim. When the claim is
+    // present (in any form), retain the strict scope-string requirements. When
+    // it is absent, authorization rests on the verified RS256 issuer/audience
+    // signature, approved client, and target-project role bound to the
+    // configured organization. A present but malformed/insufficient scope
+    // claim is never treated as absent.
+    const scopeAuthorized = typeof payload.scope === 'string'
+      ? scopes.includes('openid') &&
+        scopes.includes(audienceScope) &&
+        scopes.includes(projectsRoleScope) &&
+        scopes.includes(roleScope)
+      : !scopeClaimPresent;
+
     if (
       typeof client !== 'string' ||
       !approvedClients.includes(client) ||
-      !scopes.includes('openid') ||
-      !scopes.includes(audienceScope) ||
-      !scopes.includes(projectsRoleScope) ||
-      !scopes.includes(roleScope) ||
+      !scopeAuthorized ||
       !roleAuthorized
     ) {
       return { forbidden: true, principal: '' };

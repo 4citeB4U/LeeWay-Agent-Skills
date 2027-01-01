@@ -265,14 +265,47 @@ test('compiled standalone MCP with a local HTTPS issuer', { timeout: 90000 }, as
       ['unapproved client', 403, { azp: 'other-client' }],
       ['insufficient scopes', 403, { scope: 'openid' }],
       ['missing role scope', 403, { scope: scope.slice(0, scope.lastIndexOf(' ')) }],
+      ['null scope claim', 403, { scope: null }],
+      ['non-string scope claim', 403, { scope: ['openid'] }],
       ['missing role claim', 403, { [roles]: undefined }],
       ['wrong role', 403, { [roles]: { 'different-role': { [org]: 'example.test' } } }],
       ['wrong organization', 403, { [roles]: { [role]: { other: 'different.example' } } }],
+      ['scope-less token missing project role claim', 403, {
+        scope: undefined, [roles]: undefined,
+        'urn:zitadel:iam:org:project:roles': { [role]: { [org]: 'example.test' } },
+      }],
+      ['scope-less token with wrong role', 403, {
+        scope: undefined, [roles]: { 'different-role': { [org]: 'example.test' } },
+      }],
+      ['scope-less token with wrong organization', 403, {
+        scope: undefined, [roles]: { [role]: { other: 'different.example' } },
+      }],
+      ['scope-less token with unapproved client', 403, {
+        scope: undefined, azp: undefined, client_id: 'unapproved-client',
+      }],
+      ['scope-less token with wrong audience', 401, { scope: undefined, aud: 'different-project' }],
     ]) {
       await t.test('rejects signed token with ' + name + ' (HTTP ' + status + ')', async () => {
         await client(origin, await auth.token(claims)).send(initialize, undefined, status);
       });
     }
+
+    await t.test('accepts Zitadel-shaped JWT access token without scope claim when role binding is authorized', async () => {
+      const tokenWithoutScope = await auth.token({
+        scope: undefined,
+        azp: undefined,
+        client_id: clientId,
+        aud: [project, clientId, '397622361785898800'],
+      });
+      const zitadel = client(origin, tokenWithoutScope);
+      const session = await zitadel.begin();
+      const catalog = await zitadel.send(tools, session);
+      assert.equal(catalog.result.tools.length, 6);
+      const bundle = JSON.parse(await zitadel.tool(session, bootstrap));
+      assert.equal(bundle.ok, true);
+      assert.equal(bundle.loadedSkillIds.length, 9);
+      await zitadel.send(undefined, session, 204);
+    });
 
     await t.test('session lifecycle, mandatory bootstrap, six tools and complete catalog', async t => {
       await send(call(bootstrap), undefined, 400);
